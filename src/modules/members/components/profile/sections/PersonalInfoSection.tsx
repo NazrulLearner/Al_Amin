@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/PersonalInfoSection.tsx
 import React from 'react';
-import { User, Phone, Users, Building2, Star, Pencil } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import { User, Phone, Users, Building2, Star } from 'lucide-react';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatDateBD, getInitials } from '../helpers';
 
 interface Props {
@@ -55,8 +55,8 @@ const PersonalInfoSection: React.FC<Props> = ({ data, isOwnProfile, onEdit }) =>
           {initials}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold text-gray-900 truncate">{p.fullName}</h2>
-          <p className="text-sm text-gray-400 mt-0.5">{p.fullNameEn}</p>
+          <h2 className="text-xl font-extrabold tracking-tight text-gray-950 truncate">{p.fullName}</h2>
+          <p className="text-sm font-medium text-gray-700 mt-0.5">{p.fullNameEn}</p>
           <div className="flex items-center gap-2 mt-2">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-100">
               <Star size={12} /> {p.membershipType === 'regular' ? 'নিয়মিত সদস্য' : 'বিশেষ সদস্য'}
@@ -66,16 +66,6 @@ const PersonalInfoSection: React.FC<Props> = ({ data, isOwnProfile, onEdit }) =>
             )}
           </div>
         </div>
-        {onEdit && (
-          <button
-            onClick={onEdit}
-            className="absolute top-4 right-4 p-2.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-medium shadow-sm"
-            title="প্রোফাইল সম্পাদনা করুন"
-          >
-            <Pencil size={15} />
-            <span className="hidden sm:inline">সম্পাদনা</span>
-          </button>
-        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
