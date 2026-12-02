@@ -36,9 +36,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
           case 'admin': return '/admin-dashboard';
           case 'cashier': return '/cashier-dashboard';
           case 'collector': return '/collector/dashboard';
-          case 'president': return '/president-dashboard';
-          case 'manager': return '/manager-dashboard';
-          case 'accountant': return '/accountant-dashboard';
+          case 'manager':
+          case 'accountant':
           case 'member': return '/member-dashboard';
           default: return '/welcome';
         }

@@ -109,9 +109,8 @@ const getDashboardPath = (role: string | null, isSuperAdmin: boolean): string =>
     case "admin": return "/admin-dashboard";
     case "cashier": return "/cashier-dashboard";
     case "collector": return "/collector/dashboard";
-    case "president": return "/president-dashboard";
-    case "manager": return "/manager-dashboard";
-    case "accountant": return "/accountant-dashboard";
+    case "manager":
+    case "accountant":
     case "member": return "/member-dashboard";
     default: return "/welcome";
   }
@@ -123,10 +122,9 @@ const getDashboardLabel = (role: string | null, isSuperAdmin: boolean): string =
     case "admin": return "Admin Dashboard";
     case "cashier": return "Cashier Dashboard";
     case "collector": return "Collector Dashboard";
-    case "president": return "President Dashboard";
-    case "manager": return "Manager Dashboard";
-    case "accountant": return "Accountant Dashboard";
-    case "member": return "My Dashboard";
+    case "manager": return "Dashboard";
+    case "accountant": return "Dashboard";
+    case "member": return "Dashboard";
     default: return "Dashboard";
   }
 };
