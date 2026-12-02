@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/ActivityHistorySection.tsx
 import React from 'react';
 import { Clock, MoreHorizontal, Lock, Edit2, DollarSign, Eye } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatDateTimeBD } from '../helpers';
 
 interface Props {

@@ -1,9 +1,22 @@
+// src/modules/contributions/permissions.ts
+// admin/super_admin: সব (entry + claim approve) · manager/cashier/accountant: entry + দেখা
+// president/collector: শুধু দেখা · member: নিজের দাবি
+const VIEW = ["super_admin", "admin", "president", "manager", "cashier", "accountant", "collector"];
+const ENTRY = ["super_admin", "admin", "manager", "cashier", "accountant"];
+
 export const contributionPermissions = {
-  canViewContributions: ["admin", "cashier", "collector", "super_admin"],
-  canAddContribution: ["admin", "cashier", "super_admin"],
-  canEditContribution: ["admin", "cashier", "super_admin"],
-  canViewPending: ["admin", "collector", "super_admin"],
-  canApproveContribution: ["admin", "super_admin"],
-  canViewReports: ["admin", "super_admin"],
-  canViewReceipt: ["admin", "cashier", "collector", "super_admin"],
+  canViewContributions: VIEW,
+  canAddContribution: ENTRY,            // Contribution Entry (প্রোফাইল থেকে "ফি সংগ্রহ করুন" এখানে আসে)
+  canEditContribution: ["super_admin", "admin"],
+  canViewPending: VIEW,
+  canApproveContribution: ["super_admin", "admin"],
+  canViewReports: ["super_admin", "admin"],
+  canViewReceipt: VIEW,
+
+  // Member fee claim
+  canClaimContribution: ["member"],
+  canReviewClaims: VIEW,                              // দাবি দেখতে পারবে
+  canApproveClaims: ["super_admin", "admin"],         // approve/reject শুধু admin
+  canConfirmCashClaims: ENTRY,                        // cash claim collector confirm
+  claimsOwnScopeOnly: ["collector"],                  // শুধু নিজের cash claim দেখবে
 };

@@ -7,6 +7,7 @@ const MembersPage = lazy(() => import('./pages/MembersPage'))
 const AddMember = lazy(() => import('./pages/AddMember'))
 const MemberProfilePage = lazy(() => import('./pages/MemberProfilePage'))
 const MyProfile = lazy(() => import('./pages/my-profile'))
+const ChangeRequests = lazy(() => import('./pages/ChangeRequests')) // NEW
 
 export const membersRoutes: RouteObject[] = [
   {
@@ -15,6 +16,8 @@ export const membersRoutes: RouteObject[] = [
       { index: true, element: <MembersPage /> },
       { path: 'add', element: <AddMember /> },
       { path: 'add-member', element: <AddMember /> }, // alias
+      // ⚠️ ':memberId' এর আগে থাকতে হবে, নাহলে "change-requests" কে memberId ভাববে
+      { path: 'change-requests', element: <ChangeRequests /> },
       { path: 'profile/:memberId', element: <MemberProfilePage /> },
       { path: ':memberId', element: <MemberProfilePage /> },
     ],

@@ -3,35 +3,50 @@ export const contributionsMenu = [
     key: "contributions",
     label: "Contributions",
     icon: "dollar",
-    roles: ["admin", "cashier", "collector", "super_admin"],
+    // CHANGED: "member" যোগ — না হলে member এর কাছে পুরো Contributions মেনু (এবং child গুলো) লুকিয়ে থাকবে
+    roles: ["admin", "president", "manager", "cashier", "accountant", "collector", "member", "super_admin"],
     children: [
       {
         key: "contribution_overview",
         label: "Overview",
         path: "/contributions",
         icon: "layout-dashboard",
-        roles: ["admin", "cashier", "collector", "super_admin"],
+        roles: ["admin", "president", "manager", "cashier", "accountant", "collector", "super_admin"],
+      },
+      {
+        key: "contribution_claim",            // NEW
+        label: "Claim Fee",
+        path: "/contributions/claim",
+        icon: "hand-coins",
+        roles: ["member"],
       },
       {
         key: "contribution_entry",
         label: "Contribution Entry",
         path: "/contributions/entry",
         icon: "plus-circle",
-        roles: ["admin", "cashier", "collector", "super_admin"],
+        roles: ["admin", "manager", "cashier", "accountant", "super_admin"],
       },
       {
         key: "contribution_history",
         label: "History",
         path: "/contributions/history",
         icon: "history",
-        roles: ["admin", "cashier", "collector", "member", "super_admin"],
+        roles: ["admin", "president", "manager", "cashier", "accountant", "collector", "member", "super_admin"],
+      },
+      {
+        key: "fee_claims",                    // NEW
+        label: "Fee Claims",
+        path: "/contributions/claims",
+        icon: "inbox",
+        roles: ["admin", "president", "manager", "cashier", "accountant", "collector", "super_admin"],
       },
       {
         key: "pending_contributions",
         label: "Pending",
         path: "/contributions/pending",
         icon: "clock",
-        roles: ["admin", "cashier", "collector", "super_admin"],
+        roles: ["admin", "president", "manager", "cashier", "accountant", "collector", "super_admin"],
       },
       {
         key: "collection_status",

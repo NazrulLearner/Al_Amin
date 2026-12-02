@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/AccountsLedgerSection.tsx
 import React from 'react';
 import { BookOpen, FileText } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency, formatDateBD } from '../helpers';
 
 interface Props {

@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/FeesPaymentsSection.tsx
 import React from 'react';
 import { Receipt, CreditCard, Landmark } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency, formatDateBD, getStatusBadge } from '../helpers';
 
 interface Props {

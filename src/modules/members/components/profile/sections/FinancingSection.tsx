@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/FinancingSection.tsx
 import React from 'react';
 import { Landmark, CheckCircle2, AlertCircle } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency, formatDateBD, getStatusBadge } from '../helpers';
 
 interface Props {

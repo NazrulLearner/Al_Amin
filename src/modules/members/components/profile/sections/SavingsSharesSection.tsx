@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/SavingsSharesSection.tsx
 import React, { useState, useMemo } from 'react';
 import { Search, Download, ChevronLeft, ChevronRight, AlertCircle, TrendingUp, PiggyBank, Coins } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency, formatDateBD, getStatusBadge } from '../helpers';
 
 interface Props {

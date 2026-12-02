@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import type { SimpleMember } from '../../../../types';
+import { memberPermissions } from '../../permissions';
 
 interface MemberTableProps {
   members: SimpleMember[];
@@ -116,7 +117,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
         </div>
         <h3 className="text-xl font-semibold text-gray-800 mb-2">No members found</h3>
         <p className="text-gray-500 mb-6">Get started by adding your first member</p>
-        {(userRole === 'admin' || userRole === 'cashier') && (
+        {memberPermissions.canAddMember.includes(userRole ?? '') && (
           <button
             onClick={() => window.location.href = '/members/AddMember'}
             className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all shadow-md hover:shadow-lg font-medium"
@@ -285,7 +286,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                         >
                           <Eye size={18} />
                         </button>
-                        {(userRole === 'admin' || userRole === 'cashier') && (
+                        {memberPermissions.canEditMember.includes(userRole ?? '') && (
                           <button
                             onClick={() => onEdit(member.id)}
                             className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all hover:scale-105 bg-white border border-emerald-200 shadow-sm flex-shrink-0"
@@ -294,7 +295,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                             <Edit size={18} />
                           </button>
                         )}
-                        {userRole === 'admin' && (
+                        {memberPermissions.canDeleteMember.includes(userRole ?? '') && (
                           <button
                             onClick={() => onDelete(member.id)}
                             className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all hover:scale-105 bg-white border border-rose-200 shadow-sm flex-shrink-0"
@@ -409,7 +410,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                 <Eye size={14} className="mr-1.5" />
                 View
               </button>
-              {(userRole === 'admin' || userRole === 'cashier') && (
+              {memberPermissions.canEditMember.includes(userRole ?? '') && (
                 <button
                   onClick={() => onEdit(member.id)}
                   className="flex-1 flex items-center justify-center px-3 py-2 bg-emerald-50 text-emerald-600 text-xs font-medium rounded-xl hover:bg-emerald-100 transition-colors border border-emerald-200"
@@ -418,7 +419,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                   Edit
                 </button>
               )}
-              {userRole === 'admin' && (
+              {memberPermissions.canDeleteMember.includes(userRole ?? '') && (
                 <button
                   onClick={() => onDelete(member.id)}
                   className="flex-1 flex items-center justify-center px-3 py-2 bg-rose-50 text-rose-600 text-xs font-medium rounded-xl hover:bg-rose-100 transition-colors border border-rose-200"

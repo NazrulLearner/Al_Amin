@@ -1,7 +1,7 @@
 // src/Modules/Members/pages/MembersPage.tsx
 // Main page for member list with search, filters, pagination, and statistics
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useSomitySettings } from '../../../app/context/SomitySettingsProvider';
@@ -12,6 +12,7 @@ import SearchFilter from '../components/memberList/SearchFilter';
 import MemberTable from '../components/memberList/MemberTable';
 import EditMember from '../components/memberList/EditMember';
 import { exportMembersToExcel } from '../utils/memberExport';
+import { memberPermissions } from '../permissions';
 
 const MemberList = () => {
   const [members, setMembers] = useState<SimpleMember[]>([]);
@@ -27,6 +28,7 @@ const MemberList = () => {
   const { userData, somityInfo } = useAuth();
   const { loading: settingsLoading } = useSomitySettings();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Get items per page from settings (fallback to 50)
   const itemsPerPage = 50;
@@ -36,6 +38,17 @@ const MemberList = () => {
       fetchMembers();
     }
   }, [settingsLoading]);
+
+  // প্রোফাইল থেকে "সম্পাদনা" চাপলে /members?edit=<id> — এখানে এসে modal খুলবে (শুধু admin)
+  useEffect(() => {
+    const editId = searchParams.get('edit');
+    if (!editId) return;
+    if (memberPermissions.canEditMember.includes(userData?.role ?? '')) {
+      setSelectedMemberId(editId);
+      setEditModalOpen(true);
+    }
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams, userData?.role]);
 
   const fetchMembers = async () => {
     try {
@@ -159,7 +172,7 @@ const MemberList = () => {
                 <RefreshCw size={18} className="mr-2" />
                 রিফ্রেশ
               </button>
-              {(userRole === 'admin' || userRole === 'cashier') && (
+              {memberPermissions.canAddMember.includes(userRole) && (
                 <Link
                   to="/members/AddMember"
                   className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl"

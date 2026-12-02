@@ -1,16 +1,12 @@
 // src/modules/members/pages/MemberProfilePage.tsx
 import { useEffect, useState, useCallback } from 'react';
-import type { SectionId } from '../components/profile/types';
-import MemberProfileHeader from '../components/profile/MemberProfileHeader';
-import MemberProfileOverview from '../components/profile/MemberProfileOverview';
-import { MemberProfileSections } from '../components/profile/MemberProfileSections';
-import MemberProfileMobileMenu from '../components/profile/MemberProfileMobileMenu';
-import MemberProfileSectionContent from '../components/profile/MemberProfileSectionContent';
-import { getMockMemberProfileData } from '../data/mockMemberProfileData';
-import { PROFILE_SECTIONS } from '../components/profile/SectionConfig';
+import { getMemberProfileData } from '../services/memberProfileService';
 import type { SomitySettings } from '../../../types/settings';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
+import { SelfProfileView } from '../components/profile/self';
+import { AdminProfileView } from '../components/profile/admin';
+import { memberPermissions, hasPermission } from '../permissions';
 
 interface Props {
   settings?: SomitySettings | null;
@@ -24,9 +20,6 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<SectionId>('overview');
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // Owner checks
   const isOwnProfile = (() => {
@@ -34,8 +27,8 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
     return userData.memberId === memberId;
   })();
 
-  const canViewAny = userData?.role === 'super_admin' || userData?.role === 'admin';
-  const canEditPersonal = isOwnProfile || userData?.role === 'admin' || userData?.role === 'manager';
+  const role = userData?.role;
+  const canViewAny = hasPermission(memberPermissions.canViewAnyProfile, role);
 
   const canView = useCallback(() => {
     if (isOwnProfile) return true;
@@ -43,13 +36,15 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
     return false;
   }, [isOwnProfile, canViewAny]);
 
-  // Fetch mock data
+  // Firestore থেকে real data (doc ID = memberId)
   useEffect(() => {
     async function load() {
       try {
+        // অনুমতি না থাকলে Firestore এ query-ই পাঠানো হবে না
+        if (!canView()) { setIsLoading(false); return; }
         setIsLoading(true);
-        const mock = await getMockMemberProfileData(memberId || 'M-0001');
-        setData(mock);
+        if (!memberId) throw new Error('সদস্য আইডি পাওয়া যায়নি');
+        setData(await getMemberProfileData(memberId));
       } catch (err) {
         console.error('Failed to load member profile:', err);
         setError(err instanceof Error ? err.message : 'Unknown error');
@@ -58,20 +53,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       }
     }
     load();
-  }, [memberId]);
-
-  const handleLogout = () => navigate('/auth/login');
-  const toggleDrawer = () => setMobileDrawerOpen(prev => !prev);
-
-  const handleSectionClick = useCallback((id: SectionId) => {
-    if (id === 'drawer') {
-      setMobileDrawerOpen(prev => !prev);
-    } else {
-      setActiveSection(id);
-    }
-  }, []);
-
-  const handleRefresh = () => setRefreshKey(k => k + 1);
+  }, [memberId, canView]);
 
   const isModuleEnabled = (moduleKey: string | null) => {
     if (!moduleKey) return true;
@@ -124,62 +106,27 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       </div>
     );
   }
+   // NEW: Member Self Profile View
+  if (isOwnProfile && userData?.role === 'member') {
+    return (
+      <SelfProfileView
+        data={data}
+        memberId={memberId || ''}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <MemberProfileHeader
-          data={data}
-          onMenuClick={toggleDrawer}
-        />
-
-        {/* Overview */}
-        <MemberProfileOverview data={data} />
-
-        {/* Section Cards / Mobile Trigger */}
-        <MemberProfileSections
-          data={data}
-          activeSection={activeSection}
-          onSectionClick={handleSectionClick}
-          isModuleEnabled={isModuleEnabled}
-        />
-
-        {/* Content Area — flows naturally below sections */}
-        {activeSection !== 'overview' && activeSection !== 'drawer' && (
-          <div key={refreshKey}>
-            <div className="mb-4">
-              <button
-                onClick={() => setRefreshKey(k => k + 1)}
-                className="hidden lg:inline-flex items-center gap-2 px-4 py-2 text-sm text-green-600 border border-green-300 rounded-lg hover:bg-green-50"
-                title="একই সেকশনে আবার ক্লিক করলে রিফ্রেশ হবে"
-              >
-                🔄 রিফ্রেশ করুন (একই সেকশন)
-              </button>
-            </div>
-            <MemberProfileSectionContent
-              data={data}
-              sectionId={activeSection}
-              isOwnProfile={isOwnProfile}
-              refreshKey={refreshKey}
-              onEdit={canEditPersonal ? () => navigate('/members/edit') : undefined}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Drawer */}
-      <MemberProfileMobileMenu
-        isOpen={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
-        activeSection={activeSection}
-        onSectionSelect={(id) => {
-          if (id !== 'drawer') setActiveSection(id);
-        }}
-        isModuleEnabled={isModuleEnabled}
-        profileSections={PROFILE_SECTIONS}
-      />
-    </div>
+    <AdminProfileView
+      data={data}
+      memberId={memberId || ''}
+      isOwnProfile={isOwnProfile}
+      canEdit={hasPermission(memberPermissions.canEditMember, role)}
+      canCollect={hasPermission(memberPermissions.canCollectFromProfile, role)}
+      canViewActivity={hasPermission(memberPermissions.canViewActivityLog, role)}
+      canViewLedger={hasPermission(memberPermissions.canViewLedger, role)}
+      isModuleEnabled={isModuleEnabled}
+    />
   );
 };
 

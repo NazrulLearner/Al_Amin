@@ -1,7 +1,7 @@
 // src/modules/contributions/pages/ContributionEntry.tsx
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Save, X, Loader2, Hash, FileText, UserCheck, Calendar } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useSomitySettings } from '../../../app/context/SomitySettingsProvider';
@@ -9,6 +9,7 @@ import { memberService } from '../../members/services/memberService';
 import { memberDueService } from '../services/memberDueService';
 import { feesService } from '../services/contributionService';
 import { toast } from 'sonner';
+import { contributionPermissions } from '../permissions';
 
 // Utilities
 import {
@@ -102,6 +103,7 @@ const INITIAL_FORM_DATA: FormData = {
 
 const ContributionEntry: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, userData, currentMember } = useAuth();
   const { settings } = useSomitySettings();
 
@@ -236,6 +238,15 @@ const ContributionEntry: React.FC = () => {
     }
   };
 
+  // সদস্যের প্রোফাইল থেকে এলে (?memberId=...) সেই সদস্য auto-select হবে
+  const presetMemberId = searchParams.get('memberId');
+  useEffect(() => {
+    if (!presetMemberId || selectedMember || members.length === 0) return;
+    const found = members.find((m) => m.id === presetMemberId || m.memberId === presetMemberId);
+    if (found) void handleSelectMember(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetMemberId, members]);
+
   const handleSelectMember = async (member: MemberCardSimpleMember) => {
     const fullMember = member as SimpleMember;
     setSelectedMember(fullMember);
@@ -368,6 +379,16 @@ const ContributionEntry: React.FC = () => {
   };
 
   const isFormValid = formData.calculatedMonths.length > 0 && selectedMember !== null && !!formData.paymentDate;
+
+  if (!contributionPermissions.canAddContribution.includes(userData?.role ?? '')) {
+    return (
+      <div className="mx-auto max-w-md p-8 text-center">
+        <h2 className="mb-2 text-xl font-bold text-gray-900">অনুমতি নেই</h2>
+        <p className="mb-4 text-gray-600">ফি এন্ট্রি করার অনুমতি আপনার নেই।</p>
+        <button onClick={() => navigate(-1)} className="rounded-xl bg-green-700 px-6 py-3 font-semibold text-white">পেছনে যান</button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-6">

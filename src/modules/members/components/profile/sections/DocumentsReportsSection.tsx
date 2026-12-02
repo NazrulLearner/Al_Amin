@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/sections/DocumentsReportsSection.tsx
 import React from 'react';
 import { Eye, Download, FileText, CreditCard, FolderOpen } from 'lucide-react';
-import type { MemberProfileFullData } from '../../../data/mockMemberProfileData';
+import type { MemberProfileFullData } from '../../../types/profile';
 import { formatDateBD } from '../helpers';
 
 interface Props {

@@ -9,6 +9,8 @@ const ContributionReports = lazy(() => import('./pages/ContributionReports'));
 const PendingContribution = lazy(() => import('./pages/PendingContribution'));
 const Receipt = lazy(() => import('./pages/Receipt'));
 const CollectionStatusReport = lazy(() => import('./pages/CollectionStatusReport'));
+const ClaimFee = lazy(() => import('./pages/ClaimFee'));       // NEW (member)
+const ClaimReview = lazy(() => import('./pages/ClaimReview')); // NEW (admin/cashier/collector)
 
 export const contributionRoutes: RouteObject[] = [
   {
@@ -16,7 +18,7 @@ export const contributionRoutes: RouteObject[] = [
     children: [
       // Overview Dashboard - index.tsx দেখাবে
       { index: true, element: <ContributionsOverview /> },
-      
+
       // Other routes
       { path: 'entry', element: <ContributionEntry /> },
       { path: 'history', element: <ContributionHistory /> },
@@ -24,6 +26,10 @@ export const contributionRoutes: RouteObject[] = [
       { path: 'pending', element: <PendingContribution /> },
       { path: 'receipt/:id', element: <Receipt /> },
       { path: 'collection-status', element: <CollectionStatusReport /> },
+
+      // NEW — fee claim
+      { path: 'claim', element: <ClaimFee /> },
+      { path: 'claims', element: <ClaimReview /> },
     ],
   },
 ];
