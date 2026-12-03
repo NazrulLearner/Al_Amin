@@ -8,6 +8,10 @@ interface Props {
   personal: PersonalInformation;
   lastUpdated: string;
   onCollect?: () => void;
+  /** Show "Claim Fee" instead of "Collect Fee" when user views their own profile */
+  onClaim?: () => void;
+  /** If true, render Claim Fee button (takes precedence over onCollect) */
+  showClaimButton?: boolean;
   onEdit?: () => void;
 }
 
@@ -31,7 +35,7 @@ const Info: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
   </div>
 );
 
-const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onEdit }) => {
+const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onClaim, showClaimButton = false, onEdit }) => {
   const statusLabel = p.status === 'active' ? 'Active Member' : p.status === 'pending' ? 'Pending' : 'Inactive';
   const statusCls = p.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
   const typeLabel = p.membershipType === 'regular' ? 'Regular' : 'Special';
@@ -70,7 +74,12 @@ const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onE
             <a href={`tel:${p.phone}`} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-800 hover:bg-gray-50">
               <Phone size={16} /> Call
             </a>
-            {onCollect && (
+            {showClaimButton && onClaim && (
+              <button onClick={onClaim} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800">
+                <HandCoins size={16} /> Claim Fee
+              </button>
+            )}
+            {!showClaimButton && onCollect && (
               <button onClick={onCollect} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800">
                 <HandCoins size={16} /> Collect Fee
               </button>
@@ -83,14 +92,20 @@ const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onE
           <a href={`tel:${p.phone}`} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-green-700 font-semibold text-white">
             <Phone size={16} /> Call
           </a>
-          {onCollect && (
+          {showClaimButton && onClaim && (
+            <button onClick={onClaim} className="min-h-[48px] rounded-xl border border-gray-300 bg-white font-semibold text-gray-800">
+              Claim Fee
+            </button>
+          )}
+          {!showClaimButton && onCollect && (
             <button onClick={onCollect} className="min-h-[48px] rounded-xl border border-gray-300 bg-white font-semibold text-gray-800">
               Collect Fee
             </button>
-          )}        </div>
+          )}
+        </div>
       </div>
 
-      {/* Contact strip — desktop only (mobile personal tab) */}
+      {/* Contact strip — desktop only */}
       <dl className="hidden grid-cols-2 gap-x-6 gap-y-3 border-t border-gray-100 px-6 py-4 sm:grid lg:grid-cols-4">
         <Info label="Mobile"><a href={`tel:${p.phone}`} className="text-green-800 hover:underline">{p.phone}</a></Info>
         <Info label="Email">{p.email || '—'}</Info>

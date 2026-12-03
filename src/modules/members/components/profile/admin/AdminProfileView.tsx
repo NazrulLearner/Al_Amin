@@ -24,7 +24,7 @@ interface Props {
   memberId: string;
   isOwnProfile: boolean;
   canEdit: boolean;
-  /** Whether to show fee collection button (cashier/collector/admin) */
+  /** Whether to show fee collection button (cashier/collector/admin viewing others) */
   canCollect?: boolean;
   /** Whether to show login/IP activity log */
   canViewActivity?: boolean;
@@ -46,7 +46,9 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
   }, [memberId, refreshKey]);
 
   const goEdit = canEdit ? () => navigate(`/members?edit=${memberId}`) : undefined;
-  const goCollect = canCollect ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
+  const goCollect = canCollect && !isOwnProfile ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
+  // When collecting their own fees, admins/collectors see "Claim Fee" which opens the contribution entry page
+  const goClaim = isOwnProfile && canCollect ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
   // ID card print — only admin/super_admin
   const printId = canEdit ? () => alert('ID card print template coming soon') : undefined;
 
@@ -59,7 +61,10 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30">
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <AdminHeader personal={data.personal} lastUpdated={data.lastUpdated}
-          onCollect={goCollect} onEdit={goEdit} />
+          onCollect={goCollect}
+          onClaim={goClaim}
+          showClaimButton={isOwnProfile && canCollect}
+          onEdit={goEdit} />
 
         <AdminKpiCards data={data} dueAmount={snapshot?.dueAmount ?? data.kpis.dueAmount} dueMonthCount={snapshot?.dueMonths.length ?? 0} />
 

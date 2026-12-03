@@ -81,8 +81,8 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       />
     );
   }
-   // NEW: Member Self Profile View
-  if (isOwnProfile && userData?.role === 'member') {
+  // NEW: Member Self Profile View — role == member always uses self view
+  if (isOwnProfile || userData?.role === 'member') {
     return (
       <SelfProfileView
         data={data}
