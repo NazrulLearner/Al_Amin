@@ -6,13 +6,13 @@ import { formatDateBD } from '../../helpers';
 import { EmptyNote, SelfCard } from '../SelfUi';
 
 const CATEGORY: Record<string, string> = {
-  contract: 'চুক্তি', statement: 'স্টেটমেন্ট', receipt: 'রসিদ', nid: 'পরিচয়পত্র', form: 'ফরম',
+  contract: 'Contract', statement: 'Statement', receipt: 'Receipt', nid: 'NID', form: 'Form',
 };
 
 const SelfDocumentsTab: React.FC<{ data: MemberProfileFullData }> = ({ data }) => (
-  <SelfCard title="আমার ডকুমেন্ট">
+  <SelfCard title="My Documents">
     {data.documents.length === 0 ? (
-      <EmptyNote>কোনো ডকুমেন্ট নেই।</EmptyNote>
+      <EmptyNote>No documents uploaded yet.</EmptyNote>
     ) : (
       <ul className="divide-y divide-gray-100">
         {data.documents.map((d) => (
@@ -25,7 +25,7 @@ const SelfDocumentsTab: React.FC<{ data: MemberProfileFullData }> = ({ data }) =
               </div>
             </div>
             <a href={d.downloadUrl} download className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 hover:bg-gray-50">
-              <Download size={15} /> ডাউনলোড
+              <Download size={15} /> Download
             </a>
           </li>
         ))}

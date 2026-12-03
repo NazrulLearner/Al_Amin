@@ -1,11 +1,11 @@
 // src/modules/members/types/profile.ts
-// Member profile page এর data shape (Firestore থেকে memberProfileService এখানে map করে)
+// Member profile page এর data shape (Firestore থেকে memberProfileService এখানতে map কর্বে)
 
 export interface ProfileKPI {
-  dueAmount: number;            // cuota adeudada
-  contributionBalance: number;  // saldo contribuciones
-  loanBalance: number;          // saldo préstamos
-  investmentRoi: number;        // ROI inversión (%)
+  dueAmount: number;            // বকেয়া মাসিক ফি পরিমাণ
+  contributionBalance: number;  // মোট জমা/অগ্রিম ফি
+  loanBalance: number;          // সক্রিয় ঋণের শেয਼ balances
+  investmentRoi: number;        // বিনিয়োগ লভ্যাংশ (%)
 }
 
 export interface OverviewTransaction {
@@ -17,32 +17,155 @@ export interface OverviewTransaction {
   account: string;
 }
 
+/* ── Sub-types for Personal Information ─────────────────────────── */
+
+export interface NomineeInformation {
+  name: string;
+  relation: string;
+  nid?: string;
+  phone?: string;
+  address?: string;
+  dateOfBirth?: string;
+  photoUrl?: string;
+  share?: number;
+}
+
+export interface AddressDetail {
+  country?: string;
+  division: string;
+  district: string;
+  upazila?: string;
+  union?: string;
+  village?: string;
+  presentAddress: string;
+  permanentAddress?: string;
+  sameAsPresent?: boolean;
+}
+
+export interface VerificationInfo {
+  status: 'verified' | 'unverified' | 'pending';
+  verifiedAt?: string;
+  verifiedBy?: string;
+}
+
+export interface SystemMetadata {
+  uid?: string;
+  createdAt?: string;
+  createdBy?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+  deletedBy?: string;
+  isDeleted?: boolean;
+}
+
+export interface FinancialInformation {
+  totalSavings?: number;
+  activeLoanBalance?: number;
+  currentLoanBalance?: number;
+  dueAmount?: number;
+  monthlyDueAmount?: number;
+  totalFeesPaid?: number;
+  totalLoanPaid?: number;
+  totalPendingAmount?: number;
+  totalPendingMonths?: number;
+  isLoanActive?: boolean;
+  lastLoanAmount?: number;
+  lastLoanDate?: string;
+  lastFeePaidMonth?: string;
+  lastFeePaidYear?: string;
+  lastFeeReceiptId?: string;
+}
+
+/* ── Main interfaces ────────────────────────────────────────────── */
+
 export interface PersonalInformation {
+  /* A. Basic Personal */
   memberId: string;
   fullName: string;
   fullNameEn: string;
-  nidNumber: string;
-  phone: string;
-  alternatePhone?: string;
-  email: string;
-  dateOfBirth: string;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  dob?: string;
   gender: string;
   bloodGroup: string;
   occupation: string;
+  nidNumber: string;
+  photoUrl?: string;
+
+  /* B. Contact */
+  phone: string;
+  alternatePhone?: string;
+  email: string;
+
+  /* C. Family */
   fatherName: string;
   motherName: string;
   spouseName?: string;
-  presentAddress: string;
-  permanentAddress: string;
-  joinDate: string;
-  membershipType: string;
-  position: string;
-  status: 'active' | 'inactive' | 'pending';
-  role: string;
+
+  /* D. Nominee */
   nomineeName: string;
   nomineeRelation: string;
   nomineeNid?: string;
-  photoUrl?: string;
+  nomineePhone?: string;
+  nomineeAddress?: string;
+  nomineeDob?: string;
+  nomineePhotoUrl?: string;
+  nomineeShare?: number;
+
+  /* E. Address */
+  presentAddress: string;
+  permanentAddress: string;
+  addressCountry?: string;
+  addressDivision?: string;
+  addressDistrict?: string;
+  addressUpazila?: string;
+  addressUnion?: string;
+  addressVillage?: string;
+  addressSameAsPresent?: boolean;
+
+  /* F. Membership */
+  joinDate: string;
+  membershipType: string;
+  position: string;
+  role: string;
+  status: 'active' | 'inactive' | 'pending';
+  referenceMemberId?: string;
+  shareCount?: number;
+  perShareFee?: number;
+  monthlyFee?: number;
+  totalShareValue?: number;
+
+  /* G. Financial */
+  totalSavings?: number;
+  activeLoanBalance?: number;
+  currentLoanBalance?: number;
+  dueAmount?: number;
+  monthlyDueAmount?: number;
+  totalFeesPaid?: number;
+  totalLoanPaid?: number;
+  totalPendingAmount?: number;
+  totalPendingMonths?: number;
+  isLoanActive?: boolean;
+  lastLoanAmount?: number;
+  lastLoanDate?: string;
+  lastFeePaidMonth?: string;
+  lastFeePaidYear?: string;
+  lastFeeReceiptId?: string;
+
+  /* H. Verification */
+  verificationStatus?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
+
+  /* I. System Metadata */
+  uid?: string;
+  createdAt?: string;
+  createdBy?: string;
+  updatedAt?: string;
+  deletedAt?: string;
+  deletedBy?: string;
+  isDeleted?: boolean;
 }
 
 export interface SavingsShareItem {
@@ -83,7 +206,7 @@ export interface FeePayment {
 
 export interface FinancingItem {
   loanId: string;
-  productType: string; // e.g. Murabaha Equipment, Bai Muajjal
+  productType: string;
   sanctionedAmount: number;
   disbursedAmount: number;
   totalPaid: number;

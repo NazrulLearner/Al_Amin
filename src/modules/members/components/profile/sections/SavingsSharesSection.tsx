@@ -64,7 +64,7 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
 
   const handleExport = () => {
     const csv = [
-      ['রসিদ নং', 'মাস/বছর', 'শেয়ার পরিস্থিতি', 'মাসিক সাঞ্চয়', 'মোট জমা', 'পেমেন্ট পদ্ধতি', 'কালেক্টর', 'স্ট্যাটাস'],
+      ['Receipt No', 'Month/Year', 'Share Status', 'Monthly Savings', 'Total Deposited', 'Payment Method', 'Collector', 'Status'],
       ...filteredHistory.map(item => [
         item.receiptId,
         item.monthYear,
@@ -73,7 +73,7 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
         formatCurrency(item.totalPaid),
         item.paymentMethod,
         item.collectorName,
-        item.status === 'confirmed' ? 'নিশ্চিত' : 'অপেক্ষমাণ',
+        item.status === 'confirmed' ? 'Confirmed' : 'Pending',
       ]),
     ].map(row => row.join(',')).join('\n');
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -88,49 +88,49 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <SummaryCard
-          label="মোট শেয়ার"
+          label="Total Shares"
           value={savings.totalShares}
-          unit="টি"
+          unit="pcs"
           icon={<PiggyBank size={18} className="text-blue-600" />}
           iconBg="bg-blue-100"
           valueColor="text-blue-700"
-          subtext="সক্রিয় শেয়ার সংখ্যা"
+          subtext="Active share count"
         />
         <SummaryCard
-          label="শেয়ার মূল্য"
+          label="Share Value"
           value={formatCurrency(savings.shareValue)}
           unit="৳"
           icon={<Coins size={18} className="text-purple-600" />}
           iconBg="bg-purple-100"
           valueColor="text-purple-700"
-          subtext="প্রতি শেয়ার মূল্য"
+          subtext="Per-share value"
         />
         <SummaryCard
-          label="মোট শেয়ার মূলধন"
+          label="Total Share Capital"
           value={formatCurrency(savings.totalShareCapital)}
           unit="৳"
           icon={<TrendingUp size={18} className="text-indigo-600" />}
           iconBg="bg-indigo-100"
           valueColor="text-indigo-700"
-          subtext="মোট বিনিয়োগিত"
+          subtext="Total invested"
         />
         <SummaryCard
-          label="সাচ্চয়া ব্যালেন্স"
+          label="Savings Balance"
           value={formatCurrency(savings.totalSavingsBalance)}
           unit="৳"
           icon={<PiggyBank size={18} className="text-green-600" />}
           iconBg="bg-green-100"
           valueColor="text-green-700"
-          subtext="মোট জমা ব্যালেন্স"
+          subtext="Total deposit balance"
         />
         <SummaryCard
-          label="আপ-টু-ডেট মাস"
+          label="Months Up to Date"
           value={savings.monthsUpToDate}
-          unit="মাস"
+          unit="Months"
           icon={<Checkmark size={18} className="text-orange-600" />}
           iconBg="bg-orange-100"
           valueColor="text-orange-700"
-          subtext="নিয়মিত শেয়ার পরিশোধ"
+          subtext="Regular share payments"
         />
       </div>
 
@@ -141,7 +141,7 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input
               type="text"
-              placeholder="🔍 খুঁজুন — রসিদ নং, মাস, কালেক্টর..."
+              placeholder="🔍 Search — receipt no, month, collector..."
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(0); }}
               className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all"
@@ -154,19 +154,19 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
               onChange={(e) => { setDateFrom(e.target.value); setCurrentPage(0); }}
               className="px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none"
             />
-            <span className="text-gray-400 text-sm">থেকে</span>
+            <span className="text-gray-400 text-sm">from</span>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => { setDateTo(e.target.value); setCurrentPage(0); }}
               className="px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-green-500 outline-none"
             />
-            <span className="text-gray-400 text-sm">পর্যন্ত</span>
+            <span className="text-gray-400 text-sm">to</span>
             <button
               onClick={handleExport}
               className="ml-auto px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 flex items-center gap-2 text-sm font-medium shadow-sm transition-all"
             >
-              <Download size={16} /> এক্সপোর্ট CSV
+              <Download size={16} /> Export CSV
             </button>
           </div>
         </div>
@@ -176,23 +176,23 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-                <th className="text-left py-3 px-4 font-semibold">তারিখ</th>
-                <th className="text-left py-3 px-4 font-semibold">রসিদ নং</th>
-                <th className="text-left py-3 px-4 font-semibold">মাস/বছর</th>
-                <th className="text-right py-3 px-4 font-semibold">শেয়ার</th>
-                <th className="text-right py-3 px-4 font-semibold">মাসিক সাচ্চয়া</th>
-                <th className="text-right py-3 px-4 font-semibold">মোট জমা</th>
-                <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">পেমেন্ট পদ্ধতি</th>
-                <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">কালেক্টর</th>
-                <th className="text-center py-3 px-4 font-semibold">স্ট্যাসস</th>
+                <th className="text-left py-3 px-4 font-semibold">Date</th>
+                <th className="text-left py-3 px-4 font-semibold">Receipt No</th>
+                <th className="text-left py-3 px-4 font-semibold">Month/Year</th>
+                <th className="text-right py-3 px-4 font-semibold">Share</th>
+                <th className="text-right py-3 px-4 font-semibold">Monthly Savings</th>
+                <th className="text-right py-3 px-4 font-semibold">Total Deposited</th>
+                <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">Payment Method</th>
+                <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">Collector</th>
+                <th className="text-center py-3 px-4 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {paginatedHistory.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="text-center py-10 text-gray-400">
-                    <p>কোনো রেকর্ড পাওয়া যায়নি</p>
-                    <p className="text-xs mt-1">ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন</p>
+                    <p>No records found</p>
+                    <p className="text-xs mt-1">Change filter and try again</p>
                   </td>
                 </tr>
               ) : (
@@ -229,7 +229,7 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
         {totalPages > 1 && (
           <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
             <p className="text-sm text-gray-500">
-              পৃষ্ঠা {currentPage + 1} / {totalPages} — মোট <span className="font-semibold text-gray-700">{filteredHistory.length}</span> রেকর্ড
+              Page {currentPage + 1} / {totalPages} — Total <span className="font-semibold text-gray-700">{filteredHistory.length}</span> records
             </p>
             <div className="flex gap-2">
               <button
@@ -256,22 +256,22 @@ const SavingsSharesSection: React.FC<Props> = ({ data, refreshKey }) => {
         <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-2xl border border-amber-200 p-5 shadow-sm">
           <h3 className="text-base font-semibold text-amber-800 mb-4 flex items-center gap-2">
             <AlertCircle size={18} className="text-amber-500" />
-            বকেয়া দাবি — অনুমোদনের জন্য অপেক্ষমাণ
+            Pending Claims — awaiting approval
             <span className="ml-auto text-xs bg-amber-200 text-amber-800 px-2.5 py-0.5 rounded-full font-semibold">
-              {savings.pendingClaims.length} টি
+              {savings.pendingClaims.length}
             </span>
           </h3>
           <div className="overflow-x-auto rounded-xl border border-amber-200 bg-white/70">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-amber-50 text-amber-700 text-xs uppercase tracking-wider">
-                  <th className="text-left py-3 px-4 font-semibold">দাবি আইডি</th>
-                  <th className="text-left py-3 px-4 font-semibold">তারিখ</th>
-                  <th className="text-right py-3 px-4 font-semibold">পরিমাণ</th>
-                  <th className="text-left py-3 px-4 font-semibold hidden sm:table-cell">পদ্ধতি</th>
-                  <th className="text-left py-3 px-4 font-semibold hidden sm:table-cell">রেফারেন্স</th>
-                  <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">ব্যাংক</th>
-                  <th className="text-center py-3 px-4 font-semibold">স্ট্যাসস</th>
+                  <th className="text-left py-3 px-4 font-semibold">Claim ID</th>
+                  <th className="text-left py-3 px-4 font-semibold">Date</th>
+                  <th className="text-right py-3 px-4 font-semibold">Amount</th>
+                  <th className="text-left py-3 px-4 font-semibold hidden sm:table-cell">Method</th>
+                  <th className="text-left py-3 px-4 font-semibold hidden sm:table-cell">Reference</th>
+                  <th className="text-left py-3 px-4 font-semibold hidden md:table-cell">Bank</th>
+                  <th className="text-center py-3 px-4 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-amber-100">

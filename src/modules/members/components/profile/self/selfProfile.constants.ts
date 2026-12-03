@@ -3,20 +3,20 @@ import type { PersonalInformation } from '../../../types/profile';
 
 export type SelfTabId = 'overview' | 'personal' | 'fees' | 'finance' | 'documents';
 
-/** Member এর ৫টি tab (admin এর ৯টি section এর বদলে) */
+/** 5 tabs for self-view (vs 9 sections in admin view) */
 export const SELF_TABS: { id: SelfTabId; label: string }[] = [
-  { id: 'overview', label: 'আমার সারসংক্ষেপ' },
-  { id: 'personal', label: 'আমার তথ্য' },
-  { id: 'fees', label: 'ফি ও দাবি' },
-  { id: 'finance', label: 'লোন ও বিনিয়োগ' },
-  { id: 'documents', label: 'ডকুমেন্ট' },
+  { id: 'overview', label: 'My Overview' },
+  { id: 'personal', label: 'My Info' },
+  { id: 'fees', label: 'Fees & Claims' },
+  { id: 'finance', label: 'Loan & Investment' },
+  { id: 'documents', label: 'Documents' },
 ];
 
 /**
- * Field policy — কে কোন তথ্য বদলাতে পারবে:
- *  edit → member নিজে (Firestore rules এও শুধু এই field গুলো allow করুন)
- *  lock → শুধু admin
- *  request → member অনুরোধ পাঠাবে, admin approve করলে বদলাবে
+ * Field policy — who can edit which field:
+ *  edit → member themselves (Firestore rules also allow only these fields)
+ *  lock → admin only
+ *  request → member submits request, admin approves to change
  */
 export type FieldPolicy = 'edit' | 'lock' | 'request';
 
@@ -26,59 +26,59 @@ export interface SelfField {
   key: keyof PersonalInformation;
   label: string;
   policy: FieldPolicy;
-  /** input validation — error message ফেরত দিলে সেভ হবে না */
+  /** input validation — returns error message or null */
   validate?: (value: string) => string | null;
 }
 
-const phoneOk = (v: string) => (/^01[3-9]\d{8}$/.test(v.replace(/\D/g, '')) ? null : 'সঠিক মোবাইল নম্বর দিন');
+const phoneOk = (v: string) => (/^01[3-9]\d{8}$/.test(v.replace(/\D/g, '')) ? null : 'Please enter a valid mobile number');
 
 export const SELF_PERSONAL_CARDS: { title: string; fields: SelfField[] }[] = [
   {
-    title: 'পরিচয়',
+    title: 'Identity',
     fields: [
-      { key: 'fullName', label: 'নাম', policy: 'lock' },
-      { key: 'nidNumber', label: 'জাতীয় পরিচয়পত্র', policy: 'lock' },
-      { key: 'dateOfBirth', label: 'জন্ম তারিখ', policy: 'lock' },
-      { key: 'bloodGroup', label: 'রক্তের গ্রুপ', policy: 'edit' },
-      { key: 'occupation', label: 'পেশা', policy: 'edit' },
+      { key: 'fullName', label: 'Name', policy: 'lock' },
+      { key: 'nidNumber', label: 'NID Number', policy: 'lock' },
+      { key: 'dob', label: 'Date of Birth', policy: 'lock' },
+      { key: 'bloodGroup', label: 'Blood Group', policy: 'edit' },
+      { key: 'occupation', label: 'Occupation', policy: 'edit' },
     ],
   },
   {
-    title: 'যোগাযোগ',
+    title: 'Contact',
     fields: [
-      { key: 'phone', label: 'মোবাইল', policy: 'edit', validate: phoneOk },
-      { key: 'alternatePhone', label: 'বিকল্প নম্বর', policy: 'edit', validate: (v) => (v ? phoneOk(v) : null) },
-      { key: 'email', label: 'ইমেইল', policy: 'edit', validate: (v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : 'সঠিক ইমেইল দিন') },
+      { key: 'phone', label: 'Mobile', policy: 'edit', validate: phoneOk },
+      { key: 'alternatePhone', label: 'Alt. Phone', policy: 'edit', validate: (v) => (v ? phoneOk(v) : null) },
+      { key: 'email', label: 'Email', policy: 'edit', validate: (v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? null : 'Please enter a valid email') },
     ],
   },
   {
-    title: 'ঠিকানা',
+    title: 'Address',
     fields: [
-      { key: 'presentAddress', label: 'বর্তমান ঠিকানা', policy: 'edit', validate: (v) => (v.trim() ? null : 'ঠিকানা দিন') },
-      { key: 'permanentAddress', label: 'স্থায়ী ঠিকানা', policy: 'request' },
+      { key: 'presentAddress', label: 'Current Address', policy: 'edit', validate: (v) => (v.trim() ? null : 'Please enter an address') },
+      { key: 'permanentAddress', label: 'Permanent Address', policy: 'request' },
     ],
   },
   {
-    title: 'পরিবার ও নমিনি',
+    title: 'Family & Nominee',
     fields: [
-      { key: 'fatherName', label: 'পিতার নাম', policy: 'lock' },
-      { key: 'motherName', label: 'মাতার নাম', policy: 'lock' },
-      { key: 'spouseName', label: 'স্বামী/স্ত্রীর নাম', policy: 'lock' },
-      { key: 'nomineeName', label: 'নমিনি', policy: 'request' },
+      { key: 'fatherName', label: "Father's Name", policy: 'lock' },
+      { key: 'motherName', label: "Mother's Name", policy: 'lock' },
+      { key: 'spouseName', label: "Spouse's Name", policy: 'lock' },
+      { key: 'nomineeName', label: 'Nominee', policy: 'request' },
     ],
   },
   {
-    title: 'সদস্যপদ',
+    title: 'Membership',
     fields: [
-      { key: 'memberId', label: 'সদস্য আইডি', policy: 'lock' },
-      { key: 'joinDate', label: 'যোগদান', policy: 'lock' },
-      { key: 'position', label: 'পদবী', policy: 'lock' },
+      { key: 'memberId', label: 'Member ID', policy: 'lock' },
+      { key: 'joinDate', label: 'Join Date', policy: 'lock' },
+      { key: 'position', label: 'Position', policy: 'lock' },
     ],
   },
 ];
 
 export const POLICY_TAG: Record<FieldPolicy, { label: string; cls: string }> = {
-  edit: { label: 'নিজে বদলাতে পারবেন', cls: 'bg-green-100 text-green-800' },
-  lock: { label: 'অ্যাডমিন বদলান', cls: 'bg-gray-100 text-gray-700' },
-  request: { label: 'অনুরোধ করুন', cls: 'bg-blue-100 text-blue-700' },
+  edit:    { label: 'Self-editable',         cls: 'bg-green-100 text-green-800' },
+  lock:    { label: 'Admin only',            cls: 'bg-gray-100 text-gray-700' },
+  request: { label: 'Request change',        cls: 'bg-blue-100 text-blue-700' },
 };

@@ -1,9 +1,9 @@
 // src/modules/members/components/profile/admin/AdminKpiCards.tsx
-// ৬টি KPI — মোবাইলে ২ কলাম, ডেস্কটপে ৬ কলাম
+// 6 KPIs — 2-col mobile, 6-col desktop
 import React from 'react';
+import { AlertCircle, Banknote, Landmark, Layers, Receipt, TrendingUp, type LucideIcon } from 'lucide-react';
 import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency } from '../helpers';
-import { toBn } from '../../../../contributions/utils/claimHelpers';
 
 interface Props {
   data: MemberProfileFullData;
@@ -11,11 +11,21 @@ interface Props {
   dueMonthCount: number;
 }
 
-const Kpi: React.FC<{ label: string; value: string; sub: string; cls?: string }> = ({ label, value, sub, cls = 'text-gray-900' }) => (
-  <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-    <p className="truncate text-xs text-gray-500 sm:text-sm">{label}</p>
-    <p className={`mt-1 text-xl font-bold leading-tight sm:text-2xl ${cls}`}>{value}</p>
-    <p className="mt-1 text-xs text-gray-500">{sub}</p>
+type Tone = 'green' | 'blue' | 'red' | 'amber' | 'violet' | 'gray';
+const TONES: Record<Tone, string> = {
+  green: 'bg-green-50 text-green-700', blue: 'bg-blue-50 text-blue-700', red: 'bg-red-50 text-red-700',
+  amber: 'bg-amber-50 text-amber-700', violet: 'bg-violet-50 text-violet-700', gray: 'bg-gray-100 text-gray-600',
+};
+
+const Kpi: React.FC<{ label: string; value: string; sub: string; cls?: string; Icon: LucideIcon; tone: Tone; alert?: boolean }> =
+  ({ label, value, sub, cls = 'text-gray-900', Icon, tone, alert }) => (
+  <div className={`min-w-0 rounded-2xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${alert ? 'border-red-200 ring-1 ring-red-100' : 'border-gray-100'}`}>
+    <div className="flex items-center justify-between gap-2">
+      <p className="truncate text-xs font-medium text-gray-500 sm:text-sm">{label}</p>
+      <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${TONES[tone]}`}><Icon size={16} /></span>
+    </div>
+    <p className={`mt-2 text-xl font-bold leading-tight tabular-nums sm:text-2xl ${cls}`}>{value}</p>
+    <p className="mt-1 truncate text-xs text-gray-500">{sub}</p>
   </div>
 );
 
@@ -27,13 +37,13 @@ const AdminKpiCards: React.FC<Props> = ({ data, dueAmount, dueMonthCount }) => {
 
   return (
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-      <Kpi label="সঞ্চয় ব্যালেন্স" value={formatCurrency(data.kpis.contributionBalance)} sub="ফি + শেয়ার" />
-      <Kpi label="শেয়ার" value={`${toBn(data.savings.totalShares)}টি`} sub={`মূল্য ${formatCurrency(data.savings.totalShareCapital)}`} />
-      <Kpi label="বকেয়া" value={formatCurrency(dueAmount)} cls={dueAmount > 0 ? 'text-red-700' : 'text-green-700'}
-        sub={dueAmount > 0 ? `${toBn(dueMonthCount)} মাস অপরিশোধিত` : 'কোনো বকেয়া নেই'} />
-      <Kpi label="লোন বকেয়া" value={formatCurrency(data.kpis.loanBalance)} sub={loan ? `${toBn(left)}টি কিস্তি বাকি` : 'সক্রিয় লোন নেই'} />
-      <Kpi label="বিনিয়োগ ROI" value={`${toBn(data.kpis.investmentRoi)}%`} cls="text-green-700" sub="বার্ষিক রিটার্ন" />
-      <Kpi label="মোট ফি পরিশোধ" value={formatCurrency(totalFees)} sub={`${toBn(paidFees.length)}টি পেমেন্ট`} />
+      <Kpi Icon={Banknote} tone="green" label="Savings Balance" value={formatCurrency(data.kpis.contributionBalance)} sub="Fee + Shares" />
+      <Kpi Icon={Layers} tone="blue" label="Shares" value={`${data.savings.totalShares} pcs`} sub={`Value ${formatCurrency(data.savings.totalShareCapital)}`} />
+      <Kpi Icon={AlertCircle} tone={dueAmount > 0 ? 'red' : 'green'} alert={dueAmount > 0} label="Due" value={formatCurrency(dueAmount)} cls={dueAmount > 0 ? 'text-red-700' : 'text-green-700'}
+        sub={dueAmount > 0 ? `${dueMonthCount} month${dueMonthCount > 1 ? 's' : ''} unpaid` : 'No dues'} />
+      <Kpi Icon={Landmark} tone="amber" label="Loan Due" value={formatCurrency(data.kpis.loanBalance)} sub={loan ? `${left} installment${left !== 1 ? 's' : ''} left` : 'No active loan'} />
+      <Kpi Icon={TrendingUp} tone="violet" label="Investment ROI" value={`${data.kpis.investmentRoi}%`} cls="text-green-700" sub="Annual return" />
+      <Kpi Icon={Receipt} tone="gray" label="Total Fees Paid" value={formatCurrency(totalFees)} sub={`${paidFees.length} payment${paidFees.length !== 1 ? 's' : ''}`} />
     </section>
   );
 };

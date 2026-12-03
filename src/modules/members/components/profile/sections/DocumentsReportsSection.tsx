@@ -12,7 +12,7 @@ type CategoryKey = 'contract' | 'statement' | 'receipt' | 'nid' | 'form';
 
 const categoryMeta: Record<CategoryKey, { label: string; icon: React.ReactNode; dotColor: string; bgColor: string; badgeBg: string; badgeColor: string }> = {
   contract: {
-    label: 'চুক্তি ও দলিল',
+    label: 'Contracts & Deeds',
     icon: <FileText size={18} className="text-blue-600" />,
     dotColor: 'bg-blue-500',
     bgColor: 'bg-blue-50',
@@ -20,7 +20,7 @@ const categoryMeta: Record<CategoryKey, { label: string; icon: React.ReactNode; 
     badgeColor: 'text-blue-700',
   },
   statement: {
-    label: 'বর্ণনী ও এক্সট্র্যাক্ট',
+    label: 'Statements & Extracts',
     icon: <FileText size={18} className="text-green-600" />,
     dotColor: 'bg-green-500',
     bgColor: 'bg-green-50',
@@ -28,7 +28,7 @@ const categoryMeta: Record<CategoryKey, { label: string; icon: React.ReactNode; 
     badgeColor: 'text-green-700',
   },
   receipt: {
-    label: 'রসিদ ও পেমেন্ট প্রমাণ',
+    label: 'Receipts & Payment Proofs',
     icon: <FileText size={18} className="text-purple-600" />,
     dotColor: 'bg-purple-500',
     bgColor: 'bg-purple-50',
@@ -36,7 +36,7 @@ const categoryMeta: Record<CategoryKey, { label: string; icon: React.ReactNode; 
     badgeColor: 'text-purple-700',
   },
   nid: {
-    label: 'পরিচয়পত্র',
+    label: 'Identity Documents',
     icon: <CreditCard size={18} className="text-amber-600" />,
     dotColor: 'bg-amber-500',
     bgColor: 'bg-amber-50',
@@ -44,7 +44,7 @@ const categoryMeta: Record<CategoryKey, { label: string; icon: React.ReactNode; 
     badgeColor: 'text-amber-700',
   },
   form: {
-    label: 'ফর্ম ও আবেদন',
+    label: 'Forms & Applications',
     icon: <FileText size={18} className="text-indigo-600" />,
     dotColor: 'bg-indigo-500',
     bgColor: 'bg-indigo-50',
@@ -81,10 +81,10 @@ const DocumentRow: React.FC<{ doc: NonNullable<MemberProfileFullData['documents'
       </div>
     </div>
     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-3">
-      <button className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="দেখুন">
+      <button className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View">
         <Eye size={16} />
       </button>
-      <a href={doc.downloadUrl} download className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="ডাউনলোড">
+      <a href={doc.downloadUrl} download className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="Download">
         <Download size={16} />
       </a>
     </div>
@@ -106,7 +106,7 @@ const DocumentsReportsSection: React.FC<Props> = ({ data }) => (
             </div>
             <h3 className="font-semibold text-gray-800 text-sm">{meta.label}</h3>
             <span className={`ml-auto text-xs px-2.5 py-0.5 rounded-full font-medium ${meta.badgeBg} ${meta.badgeColor}`}>
-              {docs.length} টি
+              {docs.length} items
             </span>
           </div>
           {/* Docs List */}
@@ -123,8 +123,8 @@ const DocumentsReportsSection: React.FC<Props> = ({ data }) => (
         <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <FolderOpen size={32} className="text-gray-300" />
         </div>
-        <p className="text-gray-400 font-medium">কোনো ডকুমেন্ট নেই</p>
-        <p className="text-gray-300 text-sm mt-1">এই সদস্যের কোনো ডকুমেন্ট আপলোড করা হয়নি</p>
+        <p className="text-gray-400 font-medium">No documents</p>
+        <p className="text-gray-300 text-sm mt-1">No documents uploaded for this member</p>
       </div>
     )}
   </div>

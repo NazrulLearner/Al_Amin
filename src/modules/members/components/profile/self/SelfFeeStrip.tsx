@@ -1,28 +1,42 @@
 // src/modules/members/components/profile/self/SelfFeeStrip.tsx
-// গত ১২ মাসের ফি — শুধু রং নয়, টেক্সটেও অবস্থা লেখা (accessibility)
 import React from 'react';
-import type { FeeStripItem, FeeStripStatus } from '../../../../contributions/types/claims';
-import { money } from '../../../../contributions/utils/claimHelpers';
-import { SelfCard } from './SelfUi';
+import type { FeeStripItem } from '../../../../contributions/types/claims';
+import { formatCurrency } from '../helpers';
 
-const UI: Record<FeeStripStatus, { label: string; cls: string }> = {
-  paid: { label: 'পরিশোধিত', cls: 'border-green-200 bg-green-50 text-green-800' },
-  review: { label: 'যাচাই চলছে', cls: 'border-blue-200 bg-blue-50 text-blue-800' },
-  due: { label: 'বকেয়া', cls: 'border-amber-300 bg-amber-50 text-amber-900' },
-  none: { label: '—', cls: 'border-gray-200 bg-gray-50 text-gray-400' },
-};
+interface Props {
+  strip: FeeStripItem[];
+  monthlyFee: number;
+}
 
-const SelfFeeStrip: React.FC<{ strip: FeeStripItem[]; monthlyFee: number }> = ({ strip, monthlyFee }) => (
-  <SelfCard title="আমার মাসিক ফি" right={<span className="text-sm text-gray-500">গত ১২ মাস · মাসিক ফি {money(monthlyFee)}</span>}>
-    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-      {strip.map((m) => (
-        <li key={m.key} className={`flex flex-col items-center gap-0.5 rounded-xl border px-1 py-2.5 ${UI[m.status].cls}`}>
-          <span className="text-sm font-semibold">{m.label}</span>
-          <span className="text-[11px]">{UI[m.status].label}</span>
-        </li>
-      ))}
-    </ul>
-  </SelfCard>
+const SelfFeeStrip: React.FC<Props> = ({ strip, monthlyFee }) => (
+  <div className="flex flex-wrap gap-2" role="group" aria-label="Monthly fee status">
+    {strip.map((s) => {
+      const dotCls =
+        s.status === 'confirmed' ? 'bg-green-500' :
+        s.status === 'under_review' ? 'bg-amber-500' :
+        s.status === 'due' ? 'bg-red-400' :
+        'bg-gray-300';
+      const label =
+        s.status === 'confirmed' ? 'Paid' :
+        s.status === 'under_review' ? 'Under review' :
+        s.status === 'due' ? 'Due' :
+        '—';
+      return (
+        <div
+          key={s.month}
+          title={`My Monthly Fee`}
+          className="flex flex-col items-center gap-1 rounded-lg border border-gray-100 bg-white px-2 py-1.5"
+        >
+          <span className={`h-2 w-2 rounded-full ${dotCls}`} />
+          <span className="text-[10px] font-medium text-gray-500">{s.month.slice(0, 3)}</span>
+          <span className="text-xs font-semibold text-gray-700">{label}</span>
+        </div>
+      );
+    })}
+    <div className="ml-auto flex flex-col items-end gap-0.5 text-xs text-gray-400">
+      <span>Last 12 months · Monthly fee {formatCurrency(monthlyFee)}</span>
+    </div>
+  </div>
 );
 
 export default SelfFeeStrip;

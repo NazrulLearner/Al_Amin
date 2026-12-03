@@ -25,6 +25,9 @@ export const memberPermissions = {
   canEditMember: ["super_admin", "admin"],
   canDeleteMember: ["super_admin", "admin"],
 
+  // ID Card print — শুধু admin
+  canPrintIdCard: ["super_admin", "admin"],
+
   // Member self-service (selfProfile.constants.ts এর policy = 'edit' field গুলো)
   canEditOwnContact: ["member"],
   canRequestProfileChange: ["member"],

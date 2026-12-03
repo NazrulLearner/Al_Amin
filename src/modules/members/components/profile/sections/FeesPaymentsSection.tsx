@@ -21,9 +21,9 @@ const FeesPaymentsSection: React.FC<Props> = ({ data }) => (
       <div className="w-9 h-9 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
         <Receipt size={18} className="text-green-600" />
       </div>
-      <h3 className="font-semibold text-gray-800 text-sm">ফি ও পেমেন্ট ইতিহাস</h3>
+      <h3 className="font-semibold text-gray-800 text-sm">Fee & Payment History</h3>
       <span className="ml-auto text-xs text-gray-400 bg-gray-100 px-2.5 py-0.5 rounded-full font-medium">
-        {data.fees.length} টি রেকর্ড
+        {data.fees.length} records
       </span>
     </div>
 
@@ -32,14 +32,14 @@ const FeesPaymentsSection: React.FC<Props> = ({ data }) => (
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-400 text-xs uppercase tracking-wider bg-gray-50/50">
-            <th className="text-left py-3 px-5 font-medium">রসিদ নং</th>
-            <th className="text-left py-3 px-5 font-medium">ফি ধরন</th>
-            <th className="text-left py-3 px-5 font-medium">সময়কাল</th>
-            <th className="text-right py-3 px-5 font-medium">পরিমাণ</th>
-            <th className="text-left py-3 px-5 font-medium">জমার তারিখ</th>
-            <th className="text-left py-3 px-5 font-medium hidden sm:table-cell">পদ্ধতি</th>
-            <th className="text-center py-3 px-5 font-medium">স্ট্যাটাস</th>
-            <th className="text-left py-3 px-5 font-medium hidden md:table-cell">যাচাইকারী</th>
+            <th className="text-left py-3 px-5 font-medium">Receipt No</th>
+            <th className="text-left py-3 px-5 font-medium">Fee Type</th>
+            <th className="text-left py-3 px-5 font-medium">Period</th>
+            <th className="text-right py-3 px-5 font-medium">Amount</th>
+            <th className="text-left py-3 px-5 font-medium">Deposit Date</th>
+            <th className="text-left py-3 px-5 font-medium hidden sm:table-cell">Method</th>
+            <th className="text-center py-3 px-5 font-medium">Status</th>
+            <th className="text-left py-3 px-5 font-medium hidden md:table-cell">Verified By</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-50">
@@ -94,7 +94,7 @@ const FeesPaymentsSection: React.FC<Props> = ({ data }) => (
             <tr>
               <td colSpan={8} className="text-center py-10 text-gray-400">
                 <Receipt size={32} className="mx-auto mb-2 opacity-30" />
-                <p>কোনো ফি রেকর্ড নেই</p>
+                <p>No fee records</p>
               </td>
             </tr>
           )}

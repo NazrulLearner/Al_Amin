@@ -1,5 +1,5 @@
 // src/modules/members/components/profile/self/SelfUi.tsx
-// Member self-view এর ছোট shared UI অংশ
+// Member self-view small shared UI components
 import React from 'react';
 
 export const SelfCard: React.FC<{

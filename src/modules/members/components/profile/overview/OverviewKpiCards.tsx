@@ -9,7 +9,6 @@ import { formatCurrency } from '../helpers';
 interface KpiCardItem {
   id: string;
   label: string;
-  labelEn: string;
   value: number | string;
   icon: React.ElementType;
   color: string;
@@ -27,50 +26,46 @@ export interface OverviewKpiCardsProps {
 const kpiDefinition: KpiCardItem[] = [
   {
     id: 'dueAmount',
-    label: 'বকেয়া কুড়ি',
-    labelEn: 'Due Amount',
+    label: 'Due Amount',
     value: 0,
     icon: AlertCircle,
     color: 'text-orange-600',
     bgClass: 'bg-orange-50 border-orange-100',
     iconBg: 'bg-orange-100',
-    trend: 'এই মাসের দাব',
+    trend: 'This month\'s demand',
     trendUp: false,
   },
   {
     id: 'contributionBalance',
-    label: 'সাচ্চয় ব্যালেন্স',
-    labelEn: 'Savings Balance',
+    label: 'Savings Balance',
     value: 0,
     icon: Wallet,
     color: 'text-green-600',
     bgClass: 'bg-green-50 border-green-100',
     iconBg: 'bg-green-100',
-    trend: 'মোট জমা',
+    trend: 'Total deposit',
     trendUp: true,
   },
   {
     id: 'loanBalance',
-    label: 'লোন বকেয়া',
-    labelEn: 'Loan Balance',
+    label: 'Loan Balance',
     value: 0,
     icon: Landmark,
     color: 'text-blue-600',
     bgClass: 'bg-blue-50 border-blue-100',
     iconBg: 'bg-blue-100',
-    trend: 'অবশিষ্ট পরিশোধ',
+    trend: 'Outstanding repayment',
     trendUp: false,
   },
   {
     id: 'investmentRoi',
-    label: 'বিনিয়োগ ROI',
-    labelEn: 'Investment ROI',
+    label: 'Investment ROI',
     value: 0,
     icon: TrendingUp,
     color: 'text-purple-600',
     bgClass: 'bg-purple-50 border-purple-100',
     iconBg: 'bg-purple-100',
-    trend: 'বার্ষিক রিটার্ন',
+    trend: 'Annual return',
     isPercent: true,
     trendUp: true,
   },

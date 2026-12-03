@@ -25,9 +25,6 @@ export interface FeeClaim {
   bankName?: string;
   collectorName?: string;
   paymentDate: string; // YYYY-MM-DD
-  collectorConfirmed?: boolean; // cash claim এ collector "টাকা পেয়েছি" বলেছে
-  collectorConfirmedBy?: string;
-  collectorConfirmedAt?: string;
   proofUrl?: string; // Firebase Storage URL (later)
   proofName?: string;
   note?: string;
@@ -37,6 +34,10 @@ export interface FeeClaim {
   reviewedAt?: string;
   receiptId?: string; // set after approval
   createdAt: string; // ISO
+  /** cash claim এ collector "টাকা পেয়েছি" বলেছে */
+  collectorConfirmed?: boolean;
+  collectorConfirmedBy?: string;
+  collectorConfirmedAt?: string;
 }
 
 export type NewFeeClaimInput = Pick<
@@ -56,6 +57,7 @@ export interface ClaimableMonth {
   claimId?: string; // when kind === 'claimed'
 }
 
+/** 'none' = ওই মাসে ফি প্রযোজ্য নয় (somity শুরুর আগে) */
 export type FeeStripStatus = 'paid' | 'review' | 'due' | 'none';
 
 export interface FeeStripItem {
@@ -78,7 +80,7 @@ export interface ClaimStats {
   approvedTodayCount: number;
   approvedTodayAmount: number;
   approvedMonthAmount: number;
-  /** cash claim যেগুলো collector এখনো confirm করেনি */
+  /** cash claim যেগুলো collector এখনো confirm করনি */
   cashAwaitingConfirmCount: number;
 }
 

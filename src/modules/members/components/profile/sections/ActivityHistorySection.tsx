@@ -51,9 +51,9 @@ const ActivityHistorySection: React.FC<Props> = ({ data }) => (
       <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
         <Clock size={16} className="text-green-600" />
       </div>
-      <h3 className="font-semibold text-gray-800">গতিবিধি লগ</h3>
+      <h3 className="font-semibold text-gray-800">Activity Log</h3>
       <span className="ml-auto text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-        {data.activities.length}টি ঘটনা
+        {data.activities.length} events
       </span>
     </div>
     <div className="px-6 py-5">
@@ -66,7 +66,7 @@ const ActivityHistorySection: React.FC<Props> = ({ data }) => (
       ) : (
         <div className="text-center py-16 text-gray-400">
           <Clock size={40} className="mx-auto mb-3 opacity-30" />
-          <p className="text-sm">কোনো গতিবিধি লগ নেই</p>
+          <p className="text-sm">No activity log entries</p>
         </div>
       )}
     </div>

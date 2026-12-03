@@ -39,7 +39,7 @@ const LoanCard: React.FC<{ loan: NonNullable<MemberProfileFullData['financing']>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-white/70 text-sm">{loan.productType}</p>
-            <h3 className="text-xl font-bold mt-0.5">লোন আইডি: {loan.loanId}</h3>
+            <h3 className="text-xl font-bold mt-0.5">Loan ID: {loan.loanId}</h3>
           </div>
           <span className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
             loan.status === 'active' ? 'bg-white/20 text-white' :
@@ -49,16 +49,16 @@ const LoanCard: React.FC<{ loan: NonNullable<MemberProfileFullData['financing']>
             {loan.status === 'active' ? <CheckCircle2 size={12} /> :
              loan.status === 'completed' ? <CheckCircle2 size={12} /> :
              <AlertCircle size={12} />}
-            {loan.status === 'active' ? 'সক্রিয়' : loan.status === 'completed' ? 'সম্পন্ন' : 'অপেক্ষমাণ'}
+            {loan.status === 'active' ? 'Active' : loan.status === 'completed' ? 'Completed' : 'Pending'}
           </span>
         </div>
 
         {/* Quick stats */}
         <div className="grid grid-cols-3 gap-4 mt-5">
           {[
-            { label: 'মঞ্জুর রাশি', value: formatCurrency(loan.sanctionedAmount) },
-            { label: 'বকেয়া', value: formatCurrency(loan.remainingBalance), highlight: true },
-            { label: 'মাসিক কিস্তি', value: formatCurrency(loan.monthlyInstallment) },
+            { label: 'Sanctioned Amount', value: formatCurrency(loan.sanctionedAmount) },
+            { label: 'Outstanding', value: formatCurrency(loan.remainingBalance), highlight: true },
+            { label: 'Monthly Installment', value: formatCurrency(loan.monthlyInstallment) },
           ].map((s, i) => (
             <div key={i} className="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
               <p className="text-white/60 text-xs">{s.label}</p>
@@ -71,8 +71,8 @@ const LoanCard: React.FC<{ loan: NonNullable<MemberProfileFullData['financing']>
       {/* Progress */}
       <div className="px-5 py-4 border-b border-gray-50">
         <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
-          <span>পরিশোধ পরিস্থিতি</span>
-          <span className="font-semibold text-green-600">{pctPaid}% সম্পন্ন — ৳{formatCurrency(totalPaid).replace('৳ ', '')}</span>
+          <span>Payment Status</span>
+          <span className="font-semibold text-green-600">{pctPaid}% Complete — ৳{formatCurrency(totalPaid).replace('৳ ', '')}</span>
         </div>
         <ProgressBar pct={pctPaid} color={pctPaid >= 100 ? 'bg-emerald-500' : 'bg-blue-500'} />
       </div>
@@ -81,17 +81,17 @@ const LoanCard: React.FC<{ loan: NonNullable<MemberProfileFullData['financing']>
       <div className="p-5">
         <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
           <Landmark size={14} className="text-blue-500" />
-          কিস্তি পরিকল্পনা
+          Installment Plan
         </h4>
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 text-gray-500">
-                <th className="text-left py-2.5 px-4 font-medium">নং</th>
-                <th className="text-left py-2.5 px-4 font-medium">মেয়াদ</th>
-                <th className="text-right py-2.5 px-4 font-medium">রাশি</th>
-                <th className="text-left py-2.5 px-4 font-medium">পরিশোধ তারিখ</th>
-                <th className="text-center py-2.5 px-4 font-medium">স্ট্যাটাস</th>
+                <th className="text-left py-2.5 px-4 font-medium">No.</th>
+                <th className="text-left py-2.5 px-4 font-medium">Due Date</th>
+                <th className="text-right py-2.5 px-4 font-medium">Amount</th>
+                <th className="text-left py-2.5 px-4 font-medium">Payment Date</th>
+                <th className="text-center py-2.5 px-4 font-medium">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -133,8 +133,8 @@ const FinancingSection: React.FC<Props> = ({ data }) => (
         <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <Landmark size={32} className="text-gray-300" />
         </div>
-        <p className="text-gray-400 font-medium">কোনো ফিন্যান্সিং রেকর্ড নেই</p>
-        <p className="text-gray-300 text-sm mt-1">এই সদস্যের কোনো লোন বা ধার নেই</p>
+        <p className="text-gray-400 font-medium">No financing records</p>
+        <p className="text-gray-300 text-sm mt-1">This member has no active loans</p>
       </div>
     )}
   </div>

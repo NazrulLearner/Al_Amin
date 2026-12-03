@@ -24,7 +24,7 @@ const CardHeader: React.FC<{ icon: React.ReactNode; title: string; count?: numbe
     <h3 className="font-semibold text-gray-800 text-sm">{title}</h3>
     {count !== undefined && (
       <span className="ml-auto text-xs text-gray-400 bg-gray-100 px-2.5 py-0.5 rounded-full font-medium">
-        {count} টি এন্ট্রি
+        {count} entries
       </span>
     )}
   </div>
@@ -36,7 +36,7 @@ const AccountsLedgerSection: React.FC<Props> = ({ data }) => (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <CardHeader
         icon={<BookOpen size={18} className="text-green-600" />}
-        title="চার্ট অফ অ্যাকাউন্টস — সদস্যের হিসাব সারসংক্ষেপ"
+        title="Chart of Accounts — Member Account Summary"
         count={data.accountsLedger.chartSummary.length}
         color="bg-green-100"
       />
@@ -44,10 +44,10 @@ const AccountsLedgerSection: React.FC<Props> = ({ data }) => (
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-xs uppercase tracking-wider bg-gray-50/50">
-              <th className="text-left py-3 px-5 font-medium">হিসাব কোড</th>
-              <th className="text-left py-3 px-5 font-medium">হিসাবের নাম</th>
-              <th className="text-left py-3 px-5 font-medium">ধরন</th>
-              <th className="text-right py-3 px-5 font-medium">ব্যালেন্স</th>
+              <th className="text-left py-3 px-5 font-medium">Account Code</th>
+              <th className="text-left py-3 px-5 font-medium">Account Name</th>
+              <th className="text-left py-3 px-5 font-medium">Type</th>
+              <th className="text-right py-3 px-5 font-medium">Balance</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -74,7 +74,7 @@ const AccountsLedgerSection: React.FC<Props> = ({ data }) => (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <CardHeader
         icon={<FileText size={18} className="text-blue-600" />}
-        title="লেজার এন্ট্রি (সর্বশেষ)"
+        title="Ledger Entries (Latest)"
         count={data.accountsLedger.ledgerEntries.length}
         color="bg-blue-100"
       />
@@ -82,14 +82,14 @@ const AccountsLedgerSection: React.FC<Props> = ({ data }) => (
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-xs uppercase tracking-wider bg-gray-50/50">
-              <th className="text-left py-3 px-5 font-medium">এন্ট্রি নং</th>
-              <th className="text-left py-3 px-5 font-medium">তারিখ</th>
-              <th className="text-left py-3 px-5 font-medium">ভাউচার নং</th>
-              <th className="text-left py-3 px-5 font-medium">বিবরণ</th>
-              <th className="text-left py-3 px-5 font-medium hidden md:table-cell">হিসাব</th>
-              <th className="text-right py-3 px-5 font-medium">ডিবিট</th>
-              <th className="text-right py-3 px-5 font-medium">ক্রೆডিট</th>
-              <th className="text-left py-3 px-5 font-medium hidden lg:table-cell">পোস্ট করেছে</th>
+              <th className="text-left py-3 px-5 font-medium">Entry No.</th>
+              <th className="text-left py-3 px-5 font-medium">Date</th>
+              <th className="text-left py-3 px-5 font-medium">Voucher No.</th>
+              <th className="text-left py-3 px-5 font-medium">Description</th>
+              <th className="text-left py-3 px-5 font-medium hidden md:table-cell">Account</th>
+              <th className="text-right py-3 px-5 font-medium">Debit</th>
+              <th className="text-right py-3 px-5 font-medium">Credit</th>
+              <th className="text-left py-3 px-5 font-medium hidden lg:table-cell">Posted By</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -112,7 +112,7 @@ const AccountsLedgerSection: React.FC<Props> = ({ data }) => (
             {data.accountsLedger.ledgerEntries.length === 0 && (
               <tr>
                 <td colSpan={8} className="text-center py-10 text-gray-400">
-                  <p>কোনো লেজার এন্ট্রি নেই</p>
+                  <p>No ledger entries</p>
                 </td>
               </tr>
             )}

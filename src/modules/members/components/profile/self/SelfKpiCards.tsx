@@ -1,38 +1,53 @@
 // src/modules/members/components/profile/self/SelfKpiCards.tsx
 import React from 'react';
+import { AlertCircle, Banknote, Landmark, Receipt, TrendingUp } from 'lucide-react';
+import type { Kpis, SavingsSummary } from '../../../types/profile';
 import { formatCurrency } from '../helpers';
-import { toBn } from '../../../../contributions/utils/claimHelpers';
 
 interface Props {
-  savings: number;
-  shares: number;
-  shareValue: number;
-  dueAmount: number;
-  reviewAmount: number;
-  loanBalance: number;
-  nextInstallmentDate?: string;
+  personal: { shares: number; fullName: string };
+  kpis: Kpis;
+  fees: Array<{ amount: number; status: string }>;
+  financing: Array<{ status: string; nextDueDate?: string; remainingBalance?: number }>;
+  savings: SavingsSummary;
+  claims: Array<{ id: string; amount: number; status: string }>;
 }
 
-const Kpi: React.FC<{ label: string; value: string; sub: string; valueCls?: string }> = ({ label, value, sub, valueCls = 'text-gray-900' }) => (
-  <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-    <p className="text-sm text-gray-500">{label}</p>
-    <p className={`mt-0.5 text-2xl font-bold leading-tight ${valueCls}`}>{value}</p>
-    <p className="mt-0.5 text-xs text-gray-500">{sub}</p>
+const Kpi: React.FC<{ label: string; value: string; sub: string; Icon: typeof Banknote; tone: string }> =
+  ({ label, value, sub, Icon, tone }) => (
+  <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md">
+    <div className="flex items-center justify-between gap-2">
+      <p className="truncate text-xs font-medium text-gray-500 sm:text-sm">{label}</p>
+      <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${tone}`}><Icon size={16} /></span>
+    </div>
+    <p className="mt-2 text-xl font-bold leading-tight tabular-nums text-gray-900 sm:text-2xl">{value}</p>
+    <p className="mt-1 truncate text-xs text-gray-500">{sub}</p>
   </div>
 );
 
-const SelfKpiCards: React.FC<Props> = (p) => (
-  <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <Kpi label="আমার সঞ্চয়" value={formatCurrency(p.savings)} sub="শেয়ার সহ মোট জমা" />
-    <Kpi label="আমার শেয়ার" value={`${toBn(p.shares)}টি`} sub={`মূল্য ${formatCurrency(p.shares * p.shareValue)}`} />
-    <Kpi
-      label="বকেয়া ফি"
-      value={formatCurrency(p.dueAmount)}
-      valueCls={p.dueAmount > 0 ? 'text-red-700' : 'text-green-700'}
-      sub={p.reviewAmount > 0 ? `আরও ${formatCurrency(p.reviewAmount)} যাচাই চলছে` : p.dueAmount > 0 ? 'দাবি করতে পারেন' : 'কোনো বকেয়া নেই'}
-    />
-    <Kpi label="লোন বকেয়া" value={formatCurrency(p.loanBalance)} sub={p.nextInstallmentDate ? `পরবর্তী কিস্তি ${p.nextInstallmentDate}` : 'সক্রিয় লোন নেই'} />
-  </section>
-);
+const SelfKpiCards: React.FC<Props> = ({ personal, kpis, fees, financing, savings, claims }) => {
+  const paidFees = fees.filter((f) => f.status === 'approved');
+  const totalFees = paidFees.reduce((s, f) => s + f.amount, 0);
+  const activeLoan = financing.find((l) => l.status === 'active');
+  const pendingClaims = claims.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
+
+  return (
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <Kpi Icon={Banknote} tone="bg-green-50 text-green-700" label="My Savings" value={formatCurrency(kpis.contributionBalance)} sub="Total deposits with shares" />
+      <Kpi Icon={Receipt} tone="bg-blue-50 text-blue-700" label="My Shares" value={`${personal.shares} pcs`} sub={`Value ${formatCurrency(savings.totalShareCapital)}`} />
+      <Kpi Icon={AlertCircle} tone="bg-red-50 text-red-700" label="Due Fee" value={formatCurrency(kpis.dueAmount)} sub={
+        pendingClaims > 0
+          ? `Another ${formatCurrency(pendingClaims)} under review`
+          : 'Can claim'
+      } />
+      <Kpi Icon={Landmark} tone="bg-amber-50 text-amber-700" label="Loan Due" value={formatCurrency(kpis.loanBalance)} sub={
+        activeLoan && activeLoan.nextDueDate
+          ? `Next installment ${activeLoan.nextDueDate}`
+          : 'No active loan'
+      } />
+      <Kpi Icon={TrendingUp} tone="bg-violet-50 text-violet-700" label="Investment ROI" value={`${kpis.investmentRoi}%`} sub="Annual return" />
+    </section>
+  );
+};
 
 export default SelfKpiCards;

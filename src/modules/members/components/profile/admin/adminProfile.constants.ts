@@ -1,11 +1,16 @@
 // src/modules/members/components/profile/admin/adminProfile.constants.ts
-// Admin/cashier/collector দের জন্য ৫-tab প্রোফাইল (আগের ৯-section card grid এর বদলে)
-export type AdminTabId = 'overview' | 'personal' | 'savings' | 'finance' | 'records';
+export type AdminTabId = 'overview' | 'personal' | 'savings-fees' | 'loan-invest' | 'documents';
 
-export const ADMIN_TABS: { id: AdminTabId; label: string; short: string }[] = [
-  { id: 'overview', label: 'সারসংক্ষেপ', short: 'সারসংক্ষেপ' },
-  { id: 'personal', label: 'ব্যক্তিগত তথ্য', short: 'ব্যক্তিগত' },
-  { id: 'savings', label: 'সঞ্চয় ও ফি', short: 'সঞ্চয় ও ফি' },
-  { id: 'finance', label: 'লোন ও বিনিয়োগ', short: 'লোন' },
-  { id: 'records', label: 'ডকুমেন্ট ও কার্যকলাপ', short: 'ডকুমেন্ট' },
+export interface TabConfig {
+  id: AdminTabId;
+  label: string;
+  shortLabel: string;
+}
+
+export const ADMIN_TABS: TabConfig[] = [
+  { id: 'overview',        label: 'Overview',         shortLabel: 'Summary' },
+  { id: 'personal',       label: 'Personal Info',    shortLabel: 'Info' },
+  { id: 'savings-fees',   label: 'Savings & Fees',   shortLabel: 'S&F' },
+  { id: 'loan-invest',    label: 'Loan & Investment', shortLabel: 'L&I' },
+  { id: 'documents',      label: 'Documents & Activity', shortLabel: 'Docs' },
 ];

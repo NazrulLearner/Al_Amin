@@ -31,7 +31,7 @@ const InvestmentCard: React.FC<{ inv: NonNullable<MemberProfileFullData['investm
           <div>
             <p className="text-white/70 text-sm">{inv.schemeName}</p>
             <h3 className="text-xl font-bold mt-0.5">{formatCurrency(totalValue)}</h3>
-            <p className="text-white/60 text-xs mt-0.5">মোট মূল্য</p>
+            <p className="text-white/60 text-xs mt-0.5">Total Value</p>
           </div>
           <div className="flex-shrink-0 text-right">
             <div className="inline-flex items-center gap-1 px-3 py-1.5 bg-white/20 rounded-full backdrop-blur-sm">
@@ -39,7 +39,7 @@ const InvestmentCard: React.FC<{ inv: NonNullable<MemberProfileFullData['investm
               <span className="font-bold text-sm">{inv.profitRate}% ROI</span>
             </div>
             <p className="text-xs text-white/60 mt-2">
-              {inv.status === 'active' ? 'সক্রিয় বিনিয়োগ' : 'পরিপক্ব'}
+              {inv.status === 'active' ? 'Active Investment' : 'Matured'}
             </p>
           </div>
         </div>
@@ -59,9 +59,9 @@ const InvestmentCard: React.FC<{ inv: NonNullable<MemberProfileFullData['investm
       {/* Details grid */}
       <div className="p-5 grid grid-cols-3 gap-4">
         {[
-          { label: 'বিনিয়োগ রাশি', value: formatCurrency(inv.investedAmount), color: 'text-purple-600' },
-          { label: 'অরজিত মনযাফা', value: formatCurrency(inv.profitEarned), color: 'text-green-600' },
-          { label: 'শেযার সংখ্যা', value: `${inv.shareCount} টি`, color: 'text-blue-600' },
+          { label: 'Invested Amount', value: formatCurrency(inv.investedAmount), color: 'text-purple-600' },
+          { label: 'Profit Earned', value: formatCurrency(inv.profitEarned), color: 'text-green-600' },
+          { label: 'Share Count', value: `${inv.shareCount} pcs`, color: 'text-blue-600' },
         ].map((item, i) => (
           <div key={i} className="bg-gray-50 rounded-xl p-3">
             <p className="text-xs text-gray-400 mb-1">{item.label}</p>
@@ -72,11 +72,11 @@ const InvestmentCard: React.FC<{ inv: NonNullable<MemberProfileFullData['investm
 
       {/* Meta info */}
       <div className="px-5 pb-4 flex items-center gap-4 text-xs text-gray-400 flex-wrap">
-        <span>৳{inv.shareValue.toLocaleString()} প্রতি শেযার</span>
+        <span>৳{inv.shareValue.toLocaleString()} per share</span>
         <span className="w-px h-3 bg-gray-200" />
-        <span>আরম্ভ: {formatDateBD(inv.startDate)}</span>
+        <span>Start: {formatDateBD(inv.startDate)}</span>
         <span className="w-px h-3 bg-gray-200" />
-        <span>পরিপক্বতা: {formatDateBD(inv.maturityDate)}</span>
+        <span>Maturity: {formatDateBD(inv.maturityDate)}</span>
       </div>
 
       {/* Profit history table */}
@@ -84,15 +84,15 @@ const InvestmentCard: React.FC<{ inv: NonNullable<MemberProfileFullData['investm
         <div className="border-t border-gray-50 px-5 py-4">
           <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 flex items-center gap-1.5">
             <TrendingUp size={12} className="text-purple-500" />
-            মনযাফা বন্টন ইতিহাস
+            Profit Distribution History
           </h4>
           <div className="overflow-x-auto rounded-xl border border-gray-100">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-xs">
-                  <th className="text-left py-2 px-4 font-medium">সময়কাল</th>
-                  <th className="text-right py-2 px-4 font-medium">মনযাফা</th>
-                  <th className="text-left py-2 px-4 font-medium">বন্টনের তারিখ</th>
+                  <th className="text-left py-2 px-4 font-medium">Period</th>
+                  <th className="text-right py-2 px-4 font-medium">Profit</th>
+                  <th className="text-left py-2 px-4 font-medium">Distribution Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -122,8 +122,8 @@ const InvestmentsSection: React.FC<Props> = ({ data }) => (
         <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <TrendingUp size={32} className="text-gray-300" />
         </div>
-        <p className="text-gray-400 font-medium">কোনো বিনিয়োগ রেকর্ড নেই</p>
-        <p className="text-gray-300 text-sm mt-1">এই সদস্যের কোনো বিনিয়োগ নেই</p>
+        <p className="text-gray-400 font-medium">No investment records</p>
+        <p className="text-gray-300 text-sm mt-1">This member has no investments</p>
       </div>
     )}
   </div>

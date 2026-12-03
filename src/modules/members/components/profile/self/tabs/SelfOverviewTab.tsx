@@ -24,9 +24,9 @@ const SelfOverviewTab: React.FC<Props> = ({ data, snapshot, claims, onOpenTab })
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
         <SelfFeeStrip strip={snapshot.strip} monthlyFee={snapshot.monthlyFee} />
 
-        <SelfCard title="আমার সর্বশেষ রসিদ">
+        <SelfCard title="My Latest Receipt">
           {data.recentTransactions.length === 0 ? (
-            <EmptyNote>এখনো কোনো লেনদেন নেই।</EmptyNote>
+            <EmptyNote>No transactions yet.</EmptyNote>
           ) : (
             <ul className="divide-y divide-gray-100">
               {data.recentTransactions.map((t) => {
@@ -40,7 +40,7 @@ const SelfOverviewTab: React.FC<Props> = ({ data, snapshot, claims, onOpenTab })
                     <div className="flex items-center gap-3">
                       <Pill cls={`${st.bg} ${st.text}`}>{st.label}</Pill>
                       <span className="font-bold">{formatCurrency(t.amount)}</span>
-                      <button aria-label={`${t.id} রসিদ ডাউনলোড`} className="p-2 text-green-700 hover:bg-green-50 rounded-lg">
+                      <button aria-label={`Download receipt ${t.id}`} className="p-2 text-green-700 hover:bg-green-50 rounded-lg">
                         <Download size={16} />
                       </button>
                     </div>
@@ -53,9 +53,9 @@ const SelfOverviewTab: React.FC<Props> = ({ data, snapshot, claims, onOpenTab })
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-        <SelfCard title="আমার সাম্প্রতিক দাবি" right={<button onClick={() => onOpenTab('fees')} className="text-sm font-semibold text-green-700 hover:underline">সব দেখুন</button>}>
+        <SelfCard title="My Recent Claims" right={<button onClick={() => onOpenTab('fees')} className="text-sm font-semibold text-green-700 hover:underline">See all</button>}>
           {claims.length === 0 ? (
-            <EmptyNote>কোনো দাবি জমা দেননি।</EmptyNote>
+            <EmptyNote>No claims submitted yet.</EmptyNote>
           ) : (
             <ul className="divide-y divide-gray-100">
               {claims.slice(0, 3).map((c) => (
@@ -71,24 +71,24 @@ const SelfOverviewTab: React.FC<Props> = ({ data, snapshot, claims, onOpenTab })
           )}
         </SelfCard>
 
-        <SelfCard title="পরবর্তী লোন কিস্তি">
+        <SelfCard title="Next Loan Installment">
           {loan && nextInstallment ? (
             <>
               <p className="text-3xl font-bold">{formatCurrency(nextInstallment.amount)}</p>
-              <p className="text-sm text-gray-500">{formatDateBD(nextInstallment.dueDate)} · কিস্তি #{nextInstallment.installmentNo} / {loan.totalInstallments}</p>
+              <p className="text-sm text-gray-500">{formatDateBD(nextInstallment.dueDate)} · installment #{nextInstallment.installmentNo} / {loan.totalInstallments}</p>
               <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-gray-200">
                 <div className="h-full bg-green-600" style={{ width: `${(loan.paidInstallments / loan.totalInstallments) * 100}%` }} />
               </div>
             </>
           ) : (
-            <EmptyNote>সক্রিয় লোন নেই।</EmptyNote>
+            <EmptyNote>No active loan.</EmptyNote>
           )}
         </SelfCard>
 
-        <SelfCard title="তথ্যে ভুল আছে?">
-          <p className="mb-3 text-sm text-gray-600">নাম, এনআইডি বা শেয়ার নিজে বদলানো যায় না। অ্যাডমিনকে সংশোধনের অনুরোধ পাঠান।</p>
+        <SelfCard title="Found an error?">
+          <p className="mb-3 text-sm text-gray-600">Name, NID and shares cannot be changed here. Submit a request to admin for corrections.</p>
           <button onClick={() => onOpenTab('personal')} className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-5 text-sm font-semibold hover:bg-gray-50">
-            আমার তথ্য দেখুন
+            View my details
           </button>
         </SelfCard>
       </aside>

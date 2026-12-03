@@ -7,6 +7,7 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { SelfProfileView } from '../components/profile/self';
 import { AdminProfileView } from '../components/profile/admin';
 import { memberPermissions, hasPermission } from '../permissions';
+import { ProfileMessage, ProfileSkeleton } from '../components/profile/ProfileStates';
 
 interface Props {
   settings?: SomitySettings | null;
@@ -18,6 +19,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
   const { userData } = useAuth();
 
   const [data, setData] = useState<any>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +45,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
         // অনুমতি না থাকলে Firestore এ query-ই পাঠানো হবে না
         if (!canView()) { setIsLoading(false); return; }
         setIsLoading(true);
+        setError(null);
         if (!memberId) throw new Error('সদস্য আইডি পাওয়া যায়নি');
         setData(await getMemberProfileData(memberId));
       } catch (err) {
@@ -53,7 +56,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       }
     }
     load();
-  }, [memberId, canView]);
+  }, [memberId, canView, reloadKey]);
 
   const isModuleEnabled = (moduleKey: string | null) => {
     if (!moduleKey) return true;
@@ -62,48 +65,20 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
     return typeof val === 'boolean' ? val : true;
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 border-4 border-green-200 border-t-green-600 rounded-full animate-spin"></div>
-          <p className="text-gray-500 font-medium text-lg">প্রোফাইল লোড হচ্ছে...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
-          <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-4xl">⚠️</span>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-3">ত্রুটি দেখা দিচ্ছে</h2>
-          <p className="text-gray-600 mb-6">{error || 'প্রোফাইল ডেটা পাওয়া যাচ্ছে না।'}</p>
-          <button onClick={() => navigate(-1)} className="px-8 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-semibold">
-            পেছনে যান
-          </button>
-        </div>
-      </div>
-    );
-  }
-
+  if (!userData) return <ProfileSkeleton />; // auth লোড হওয়া পর্যন্ত
   if (!canView()) {
+    return <ProfileMessage tone="locked" message="আপনি এই সদস্যের প্রোফাইল দেখতে পারবেন না।" onBack={() => navigate(-1)} />;
+  }
+  if (isLoading) return <ProfileSkeleton />;
+  if (error || !data) {
+    const missing = !!error && error.includes('পাওয়া যায়নি');
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
-          <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-4xl">🔒</span>
-          </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-3">অনুমতি নেই</h2>
-          <p className="text-gray-600 mb-6">আপনি এই সদস্যের প্রোফাইল দেখতে পারবেন না।</p>
-          <button onClick={() => navigate(-1)} className="px-8 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-semibold">
-            পেছনে যান
-          </button>
-        </div>
-      </div>
+      <ProfileMessage
+        tone={missing ? 'missing' : 'error'}
+        message={error || 'প্রোফাইল ডেটা লোড করা যায়নি।'}
+        onBack={() => navigate(-1)}
+        onRetry={missing ? undefined : () => setReloadKey((k) => k + 1)}
+      />
     );
   }
    // NEW: Member Self Profile View
@@ -111,7 +86,9 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
     return (
       <SelfProfileView
         data={data}
-        memberId={memberId || ''}
+        loading={isLoading}
+        error={error}
+        onRetry={() => setReloadKey((k) => k + 1)}
       />
     );
   }

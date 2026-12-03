@@ -20,10 +20,10 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions })
           <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
             <Clock size={16} className="text-green-600" />
           </div>
-          <h3 className="font-semibold text-gray-800 text-sm">সর্বশেষ ৫টি লেনদেন</h3>
+          <h3 className="font-semibold text-gray-800 text-sm">Last 5 Transactions</h3>
         </div>
         <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-          {transactions.length} মোট
+          {transactions.length} total
         </span>
       </div>
 
@@ -31,17 +31,18 @@ const RecentTransactions: React.FC<RecentTransactionsProps> = ({ transactions })
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 text-xs uppercase tracking-wider border-b border-gray-50">
-              <th className="text-left py-2.5 px-5 font-medium">তারিখ</th>
-              <th className="text-left py-2.5 px-5 font-medium">প্রকার</th>
-              <th className="text-right py-2.5 px-5 font-medium">পরিমাণ</th>
-              <th className="text-left py-2.5 px-5 font-medium hidden sm:table-cell">হিসাব</th>
-              <th className="text-center py-2.5 px-5 font-medium">স্ট্যাটাস</th>
+              <th className="text-left py-2.5 px-5 font-medium">Date</th>
+              <th className="text-left py-2.5 px-5 font-medium">Type</th>
+              <th className="text-right py-2.5 px-5 font-medium">Amount</th>
+              <th className="text-left py-2.5 px-5 font-medium hidden sm:table-cell">Account</th>
+              <th className="text-center py-2.5 px-5 font-medium">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
             {displayTxns.map((tx) => {
               const statusStyle = getStatusBadge(tx.status);
-              const isIncoming = tx.type.includes('জমা') || tx.type.includes('ক্রেডিট');
+              // Data-matching logic: tx.type strings stored in Firestore may be in Bangla — do NOT translate these
+              const isIncoming = tx.type.includes('জম') || tx.type.includes('ক্রেডিট');
               return (
                 <tr key={tx.id} className="group hover:bg-green-50/30 transition-colors">
                   <td className="py-3 px-5 text-gray-500 whitespace-nowrap font-mono text-xs">

@@ -1,6 +1,6 @@
 // src/modules/members/components/profile/admin/AdminProfileView.tsx
-// Admin / manager / cashier / collector যখন অন্য সদস্যের প্রোফাইল দেখেন।
-// ৯টি section card এর বদলে ৫টি tab; ভেতরের section গুলো আগের মতোই।
+// Admin / manager / cashier / collector profile dekhte ashen onno shomukhyer jonno.
+// 5 tabs with sections inside; same structure as before.
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { MemberProfileFullData } from '../../../types/profile';
@@ -24,11 +24,11 @@ interface Props {
   memberId: string;
   isOwnProfile: boolean;
   canEdit: boolean;
-  /** ফি সংগ্রহের বাটন দেখাবে কিনা (cashier/collector/admin) */
+  /** Whether to show fee collection button (cashier/collector/admin) */
   canCollect?: boolean;
-  /** লগইন/IP কার্যকলাপ লগ দেখাবে কিনা */
+  /** Whether to show login/IP activity log */
   canViewActivity?: boolean;
-  /** হিসাব ও লেজার দেখাবে কিনা */
+  /** Whether to show accounts & ledger */
   canViewLedger?: boolean;
   isModuleEnabled: (moduleKey: string | null) => boolean;
 }
@@ -36,7 +36,7 @@ interface Props {
 const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEdit, canCollect = false, canViewActivity = false, canViewLedger = false, isModuleEnabled }) => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<AdminTabId>('overview');
-  const refreshKey = 0; // TODO: real data এলে refetch trigger হিসেবে state করুন
+  const refreshKey = 0; // TODO: when real data arrives, make this a proper state to trigger refetch
   const [snapshot, setSnapshot] = useState<FeeSnapshot | null>(null);
 
   useEffect(() => {
@@ -47,49 +47,49 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
 
   const goEdit = canEdit ? () => navigate(`/members?edit=${memberId}`) : undefined;
   const goCollect = canCollect ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
-  // TODO: আইডি কার্ড প্রিন্ট — template তৈরি হলে এখানে যুক্ত করুন
-  const printId = undefined as (() => void) | undefined;
+  // ID card print — only admin/super_admin
+  const printId = canEdit ? () => alert('ID card print template coming soon') : undefined;
 
   const showSavings = isModuleEnabled('contributions.enabled');
   const showFinancing = isModuleEnabled('financing.enabled');
   const showInvest = isModuleEnabled('investments.enabled');
-  const tabs = ADMIN_TABS.filter((t) => (t.id === 'savings' ? showSavings : t.id === 'finance' ? showFinancing || showInvest : true));
+  const tabs = ADMIN_TABS.filter((t) => (t.id === 'savings-fees' ? showSavings : t.id === 'loan-invest' ? showFinancing || showInvest : true));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30">
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <AdminHeader personal={data.personal} lastUpdated={data.lastUpdated}
-          onCollect={goCollect} onEdit={goEdit} onPrintId={printId} />
+          onCollect={goCollect} onEdit={goEdit} />
 
         <AdminKpiCards data={data} dueAmount={snapshot?.dueAmount ?? data.kpis.dueAmount} dueMonthCount={snapshot?.dueMonths.length ?? 0} />
 
-        <nav aria-label="প্রোফাইল সেকশন" className="flex gap-1 overflow-x-auto rounded-2xl border border-gray-100 bg-white p-1.5 shadow-sm">
+        <nav aria-label="Profile sections" className="flex gap-1 overflow-x-auto rounded-2xl border border-gray-100 bg-white p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}
               className={`min-h-[44px] flex-shrink-0 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold transition-colors sm:px-5 ${
-                tab === t.id ? 'bg-green-700 text-white' : 'text-gray-700 hover:bg-gray-100'
+                tab === t.id ? 'bg-green-700 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }`}>
-              <span className="sm:hidden">{t.short}</span>
+              <span className="sm:hidden">{t.shortLabel}</span>
               <span className="hidden sm:inline">{t.label}</span>
             </button>
           ))}
         </nav>
 
-        {tab === 'overview' && <AdminOverviewTab data={data} snapshot={snapshot} />}
+        {tab === 'overview' && <AdminOverviewTab data={data} snapshot={snapshot} onPrintId={printId} canPrintId={canEdit} onEdit={goEdit} />}
         {tab === 'personal' && <PersonalInfoSection data={data} isOwnProfile={isOwnProfile} onEdit={goEdit} />}
-        {tab === 'savings' && (
+        {tab === 'savings-fees' && (
           <div className="space-y-5">
             <SavingsSharesSection data={data} refreshKey={refreshKey} />
             <FeesPaymentsSection data={data} />
           </div>
         )}
-        {tab === 'finance' && (
+        {tab === 'loan-invest' && (
           <div className="space-y-5">
             {showFinancing && <FinancingSection data={data} />}
             {showInvest && <InvestmentsSection data={data} />}
           </div>
         )}
-        {tab === 'records' && (
+        {tab === 'documents' && (
           <div className="space-y-5">
             <DocumentsReportsSection data={data} />
             {canViewActivity && <ActivityHistorySection data={data} />}
