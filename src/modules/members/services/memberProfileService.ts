@@ -14,6 +14,7 @@
 import { getDoc, getDocs, query, where } from 'firebase/firestore';
 import { collections } from '../../../services/firebase/firebaseCollections';
 import { claimService } from '../../contributions/services/claimService';
+import type { FeeClaim } from '../../contributions/types/claims';
 import type {
   FeePayment, MemberProfileFullData, OverviewTransaction, PendingClaim, SavingsShareItem,
 } from '../types/profile';
@@ -224,6 +225,7 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
       history,
       pendingClaims,
     },
+    claims,
     fees,
     financing: [],
     investments: [],

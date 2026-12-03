@@ -299,6 +299,8 @@ export interface MemberProfileFullData {
   fees: FeePayment[];
   financing: FinancingItem[];
   investments: InvestmentItem[];
+  /** All claims for this member from feeClaims collection (admin + self views use this) */
+  claims: import('../../contributions/types/claims').FeeClaim[];
   accountsLedger: {
     chartSummary: LedgerAccountSummary[];
     ledgerEntries: LedgerEntryItem[];

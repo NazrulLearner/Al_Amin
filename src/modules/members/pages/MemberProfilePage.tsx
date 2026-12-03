@@ -8,6 +8,8 @@ import { SelfProfileView } from '../components/profile/self';
 import { AdminProfileView } from '../components/profile/admin';
 import { memberPermissions, hasPermission } from '../permissions';
 import { ProfileMessage, ProfileSkeleton } from '../components/profile/ProfileStates';
+import { claimService } from '../../contributions/services/claimService';
+import type { FeeSnapshot } from '../../contributions/types/claims';
 
 interface Props {
   settings?: SomitySettings | null;
@@ -22,6 +24,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
   const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [snapshot, setSnapshot] = useState<FeeSnapshot | null>(null);
 
   // Owner checks
   const isOwnProfile = (() => {
@@ -37,6 +40,12 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
     if (canViewAny) return true;
     return false;
   }, [isOwnProfile, canViewAny]);
+
+  // Fetch fee snapshot (used by both member self-view and admin views)
+  useEffect(() => {
+    if (!memberId) return;
+    claimService.getFeeSnapshot(memberId).then(setSnapshot).catch(() => setSnapshot(null));
+  }, [memberId, reloadKey]);
 
   // Firestore থেকে real data (doc ID = memberId)
   useEffect(() => {
@@ -88,6 +97,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
         data={data}
         loading={isLoading}
         error={error}
+        snapshot={snapshot}
         onRetry={() => setReloadKey((k) => k + 1)}
       />
     );

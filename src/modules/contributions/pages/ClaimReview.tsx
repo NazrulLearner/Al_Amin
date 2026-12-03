@@ -30,6 +30,12 @@ const ClaimReview: React.FC = () => {
   const [rejecting, setRejecting] = useState<FeeClaim | null>(null);
   const [reason, setReason] = useState('');
 
+  // Prevent self-approval: member cannot approve their own claim
+  const canApproveClaim = useCallback((c: FeeClaim) => {
+    const myMemberId = (userData as any)?.memberId;
+    return canAct && c.memberId !== myMemberId;
+  }, [canAct, userData]);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -121,8 +127,10 @@ const ClaimReview: React.FC = () => {
                       <td className="px-5 py-4">
                         {c.status === 'pending' && canAct ? (
                           <div className="flex justify-center gap-2">
-                            <button disabled={busyId === c.claimId} onClick={() => approve(c)}
-                              className="min-h-[40px] rounded-lg bg-green-600 px-4 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50">অনুমোদন</button>
+                            <button disabled={busyId === c.claimId || !canApproveClaim(c)} onClick={() => approve(c)}
+                              className="min-h-[40px] rounded-lg bg-green-600 px-4 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                              {canApproveClaim(c) ? 'অনুমোদন' : '—'}
+                            </button>
                             <button disabled={busyId === c.claimId} onClick={() => setRejecting(c)}
                               className="min-h-[40px] rounded-lg border border-red-300 bg-white px-4 text-xs font-semibold text-red-700 hover:bg-red-50">বাতিল</button>
                           </div>

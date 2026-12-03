@@ -10,7 +10,7 @@ import { EmptyNote, Pill, SelfCard } from '../SelfUi';
 
 interface Props {
   data: MemberProfileFullData;
-  snapshot: FeeSnapshot;
+  snapshot: FeeSnapshot | null;
   claims: FeeClaim[];
   onOpenTab: (tab: 'fees' | 'personal') => void;
 }
@@ -18,11 +18,13 @@ interface Props {
 const SelfOverviewTab: React.FC<Props> = ({ data, snapshot, claims, onOpenTab }) => {
   const loan = data.financing.find((l) => l.status === 'active');
   const nextInstallment = loan?.installments.find((i) => i.status !== 'paid');
+  const strip = snapshot?.strip ?? [];
+  const monthlyFee = snapshot?.monthlyFee ?? 0;
 
   return (
     <div className="flex flex-wrap items-start gap-5">
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
-        <SelfFeeStrip strip={snapshot.strip} monthlyFee={snapshot.monthlyFee} />
+        <SelfFeeStrip strip={strip} monthlyFee={monthlyFee} />
 
         <SelfCard title="My Latest Receipt">
           {data.recentTransactions.length === 0 ? (

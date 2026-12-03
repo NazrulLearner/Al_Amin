@@ -47,8 +47,8 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
 
   const goEdit = canEdit ? () => navigate(`/members?edit=${memberId}`) : undefined;
   const goCollect = canCollect && !isOwnProfile ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
-  // When collecting their own fees, admins/collectors see "Claim Fee" which opens the contribution entry page
-  const goClaim = isOwnProfile && canCollect ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
+  // When collecting their own fees, admins/collectors see "Claim Fee" which navigates to /contributions/claim
+  const goClaim = isOwnProfile && canCollect ? () => navigate('/contributions/claim') : undefined;
   // ID card print — only admin/super_admin
   const printId = canEdit ? () => alert('ID card print template coming soon') : undefined;
 
