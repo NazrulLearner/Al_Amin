@@ -192,6 +192,11 @@ export const claimService = {
     const c = snap.exists() ? (snap.data() as FeeClaim) : null;
     if (!c || c.status !== 'pending') throw new Error('দাবিটি আর pending নেই।');
 
+    // Self-approval প্রতিরোধ: reviewer নিজেই claim-er member হলে (কেউ না হোক) approve করা যাবে না
+    if (reviewer?.memberId && reviewer.memberId === c.memberId) {
+      throw new Error('নিজের ফি দাবি নিজে অনুমোদন করা যাবে না। অন্য একজন authorized person এটি অনুমোদন করবেন।');
+    }
+
     const res = await feesService.addFeePayment({
       ...toFeePaymentRequest(c),
       enteredById: reviewer?.id,

@@ -119,7 +119,7 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
         <p className="text-gray-500 mb-6">Get started by adding your first member</p>
         {memberPermissions.canAddMember.includes(userRole ?? '') && (
           <button
-            onClick={() => window.location.href = '/members/AddMember'}
+            onClick={() => window.location.href = '/members/add'}
             className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all shadow-md hover:shadow-lg font-medium"
           >
             Add New Member

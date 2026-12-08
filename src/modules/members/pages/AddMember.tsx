@@ -355,7 +355,7 @@ const AddMember = () => {
         duration: 5000
       });
 
-      navigate('/members/index');
+      navigate('/members');
 
     } catch (error: any) {
       console.error('Error saving member:', error);

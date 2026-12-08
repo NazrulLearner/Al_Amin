@@ -12,23 +12,23 @@ const SelfFeeStrip: React.FC<Props> = ({ strip, monthlyFee }) => (
   <div className="flex flex-wrap gap-2" role="group" aria-label="Monthly fee status">
     {strip.map((s) => {
       const dotCls =
-        s.status === 'confirmed' ? 'bg-green-500' :
-        s.status === 'under_review' ? 'bg-amber-500' :
+        s.status === 'paid' ? 'bg-green-500' :
+        s.status === 'review' ? 'bg-amber-500' :
         s.status === 'due' ? 'bg-red-400' :
         'bg-gray-300';
       const label =
-        s.status === 'confirmed' ? 'Paid' :
-        s.status === 'under_review' ? 'Under review' :
+        s.status === 'paid' ? 'Paid' :
+        s.status === 'review' ? 'Under review' :
         s.status === 'due' ? 'Due' :
         '—';
       return (
         <div
-          key={s.month}
+          key={s.key}
           title={`My Monthly Fee`}
           className="flex flex-col items-center gap-1 rounded-lg border border-gray-100 bg-white px-2 py-1.5"
         >
           <span className={`h-2 w-2 rounded-full ${dotCls}`} />
-          <span className="text-[10px] font-medium text-gray-500">{s.month.slice(0, 3)}</span>
+          <span className="text-[10px] font-medium text-gray-500">{s.label}</span>
           <span className="text-xs font-semibold text-gray-700">{label}</span>
         </div>
       );

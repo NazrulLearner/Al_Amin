@@ -12,8 +12,8 @@ const MyProfile: React.FC = () => {
       if (userData.memberId) {
         navigate(`/members/profile/${userData.memberId}`);
       } else {
-        // Show error if memberId is not available
-        navigate('/members/profile/error?reason=missing_memberId');
+        // Fallback — direct the user to members list instead of a nonexistent error page
+        navigate('/members');
       }
     } else {
       navigate('/login');

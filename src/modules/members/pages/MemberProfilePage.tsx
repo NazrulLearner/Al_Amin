@@ -18,7 +18,11 @@ interface Props {
 const MemberProfilePage: React.FC<Props> = ({ settings }) => {
   const navigate = useNavigate();
   const { memberId } = useParams<{ memberId: string }>();
-  const { userData } = useAuth();
+  const { userData, currentMember } = useAuth();
+
+  // Determine which memberId to use for access checks.
+  // Fallback chain: route param → userData.memberId → currentMember.memberId
+  const effectiveMemberId = memberId || (currentMember?.memberId) || '';
 
   const [data, setData] = useState<any>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -26,10 +30,11 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
   const [error, setError] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<FeeSnapshot | null>(null);
 
-  // Owner checks
+  // Owner check — compare against every possible source of the current user's memberId
   const isOwnProfile = (() => {
-    if (!userData || !memberId) return false;
-    return userData.memberId === memberId;
+    if (!effectiveMemberId) return false;
+    return userData?.memberId === effectiveMemberId
+      || currentMember?.memberId === effectiveMemberId;
   })();
 
   const role = userData?.role;
@@ -90,8 +95,9 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       />
     );
   }
-  // NEW: Member Self Profile View
-  if (isOwnProfile && userData?.role === 'member') {
+  // Own profile — role নির্বিশেষে (member অথবা authorized person) SelfProfileView দেখাবে,
+  // কারণ authorized person ও somity member, তাই নিজের ফি claim করতে পারবে
+  if (isOwnProfile) {
     return (
       <SelfProfileView
         data={data}
@@ -99,6 +105,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
         error={error}
         snapshot={snapshot}
         onRetry={() => setReloadKey((k) => k + 1)}
+        onSaved={() => setReloadKey((k) => k + 1)}
       />
     );
   }

@@ -19,19 +19,30 @@ interface Props {
   error: string | null;
   snapshot?: FeeSnapshot | null;
   onRetry: () => void;
+  /** Personal tab-এ save-এর পর parent reload চালাতে (reloadKey bump) */
+  onSaved?: () => void;
 }
 
 type TabKey = 'overview' | 'personal' | 'fees' | 'loan-invest' | 'documents';
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'personal', label: 'Personal' },
-  { key: 'fees', label: 'Fees & Claims' },
-  { key: 'loan-invest', label: 'Loan & Investment' },
-  { key: 'documents', label: 'Documents' },
+interface TabConfig {
+  key: TabKey;
+  label: string;
+  shortLabel: string;
+}
+const TABS: TabConfig[] = [
+  { key: 'overview', label: 'Overview', shortLabel: 'Summary' },
+  { key: 'personal', label: 'Personal Info', shortLabel: 'Info' },
+  { key: 'fees', label: 'Savings & Fees', shortLabel: 'S&F' },
+  { key: 'loan-invest', label: 'Loan & Investment', shortLabel: 'L&I' },
+  { key: 'documents', label: 'Documents & Activity', shortLabel: 'Docs' },
 ];
 
-const SelfProfileView: React.FC<Props> = ({ data, loading, error, snapshot, onRetry }) => {
+const SelfProfileView: React.FC<Props> = ({ data, loading, error, snapshot, onRetry, onSaved }) => {
   const navigate = useNavigate();
+  // useState MUST stay before the early returns below — hook order would desync
+  // when loading flips to false mid-mount, which broke the tab switching.
+  const [active, setActive] = React.useState<TabKey>('overview');
+
   if (loading) return <div role="status" aria-label="Loading my profile" className="min-h-screen bg-gray-50 animate-pulse" />;
   if (error) return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30 p-4">
@@ -45,16 +56,15 @@ const SelfProfileView: React.FC<Props> = ({ data, loading, error, snapshot, onRe
   if (!data) return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-50 via-green-50/30 to-blue-50/30"><p className="text-gray-600">No profile data</p></div>;
 
   const { personal, kpis, fees, financing, savings, nominations, investments, claims, idCardPhoto } = data;
-  const [active, setActive] = React.useState<TabKey>('overview');
 
   const handleClaimFee = () => navigate('/contributions/claim');
 
   const tabContent = (key: TabKey) => {
     switch (key) {
-      case 'personal': return <SelfPersonalTab personal={personal} memberId={personal.memberId} />;
+      case 'personal': return <SelfPersonalTab data={data} onSaved={onSaved} />;
       case 'fees': return <SelfFeesTab data={data} claims={claims} snapshot={snapshot} onSubmitClaim={handleClaimFee} />;
-      case 'loan-invest': return <SelfLoanInvestTab financing={financing} investments={investments} kpis={kpis} />;
-      case 'documents': return <SelfDocumentsTab nominations={nominations} phoneAlt={personal.phoneAlt} idCardPhoto={idCardPhoto} />;
+      case 'loan-invest': return <SelfLoanInvestTab data={data} />;
+      case 'documents': return <SelfDocumentsTab data={data} />;
       default: return <SelfOverviewTab data={data} snapshot={snapshot ?? null} claims={claims} onOpenTab={setActive} />;
     }
   };
@@ -64,22 +74,17 @@ const SelfProfileView: React.FC<Props> = ({ data, loading, error, snapshot, onRe
       <div className="mx-auto max-w-7xl space-y-5 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
         <SelfHeader personal={personal} lastUpdated="" onClaim={handleClaimFee} />
         <SelfKpiCards personal={personal} kpis={kpis} fees={fees} financing={financing} savings={savings} claims={claims} />
-        <nav className="hidden overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm sm:block" aria-label="Profile sections">
-          <div className="flex">
-            {TABS.map((t) => (
-              <button key={t.key} onClick={() => setActive(t.key)} aria-current={active === t.key ? 'page' : undefined}
-                className={`flex-shrink-0 border-b-[3px] px-5 py-3 text-sm font-semibold transition-colors ${active === t.key ? 'border-green-700 text-green-700' : 'border-transparent text-gray-600 hover:text-gray-800'}`}>
-                {t.label}
-              </button>
-            ))}
-          </div>
+        <nav aria-label="Profile sections" className="flex gap-1 overflow-x-auto rounded-2xl border border-gray-100 bg-white p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {TABS.map((t) => (
+            <button key={t.key} onClick={() => setActive(t.key)} aria-current={active === t.key ? 'page' : undefined}
+              className={`min-h-[44px] flex-shrink-0 whitespace-nowrap rounded-xl px-4 text-[15px] font-semibold transition-colors sm:px-5 ${
+                active === t.key ? 'bg-green-700 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}>
+              <span className="sm:hidden">{t.shortLabel}</span>
+              <span className="hidden sm:inline">{t.label}</span>
+            </button>
+          ))}
         </nav>
-        <div className="sm:hidden">
-          <select value={active} onChange={(e) => setActive(e.target.value as TabKey)} aria-label="Select tab"
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
-            {TABS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-          </select>
-        </div>
         <main>{tabContent(active)}</main>
       </div>
     </div>

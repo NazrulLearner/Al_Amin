@@ -13,8 +13,8 @@ export const contributionPermissions = {
   canViewReports: ["super_admin", "admin"],
   canViewReceipt: VIEW,
 
-  // Member fee claim
-  canClaimContribution: ["member"],
+  // Member fee claim — সব role somity member, tai সবাই নিজের ফি claim করতে পারবে
+  canClaimContribution: ["member", ...VIEW],
   canReviewClaims: VIEW,                              // দাবি দেখতে পারবে
   canApproveClaims: ["super_admin", "admin"],         // approve/reject শুধু admin
   canConfirmCashClaims: ENTRY,                        // cash claim collector confirm
