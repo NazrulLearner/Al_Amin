@@ -1,7 +1,7 @@
 // src/Modules/Members/pages/MembersPage.tsx
 // Main page for member list with search, filters, pagination, and statistics
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Plus, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useSomitySettings } from '../../../app/context/SomitySettingsProvider';
@@ -10,7 +10,6 @@ import type { SimpleMember } from '../../../types';
 import StatisticsCards from '../components/memberList/StatisticsCards';
 import SearchFilter from '../components/memberList/SearchFilter';
 import MemberTable from '../components/memberList/MemberTable';
-import EditMember from '../components/memberList/EditMember';
 import { exportMembersToExcel } from '../utils/memberExport';
 import { memberPermissions } from '../permissions';
 
@@ -21,14 +20,9 @@ const MemberList = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Edit Modal State
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-
   const { userData, somityInfo } = useAuth();
   const { loading: settingsLoading } = useSomitySettings();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   // Get items per page from settings (fallback to 50)
   const itemsPerPage = 50;
@@ -38,17 +32,6 @@ const MemberList = () => {
       fetchMembers();
     }
   }, [settingsLoading]);
-
-  // প্রোফাইল থেকে "সম্পাদনা" চাপলে /members?edit=<id> — এখানে এসে modal খুলবে (শুধু admin)
-  useEffect(() => {
-    const editId = searchParams.get('edit');
-    if (!editId) return;
-    if (memberPermissions.canEditMember.includes(userData?.role ?? '')) {
-      setSelectedMemberId(editId);
-      setEditModalOpen(true);
-    }
-    setSearchParams({}, { replace: true });
-  }, [searchParams, setSearchParams, userData?.role]);
 
   const fetchMembers = async () => {
     try {
@@ -97,15 +80,6 @@ const MemberList = () => {
   // Handlers
   const handleViewProfile = (memberId: string) => {
     navigate(`/members/profile/${memberId}`);
-  };
-
-  const handleEditMember = (memberId: string) => {
-    setSelectedMemberId(memberId);
-    setEditModalOpen(true);
-  };
-
-  const handleEditSuccess = () => {
-    fetchMembers();
   };
 
   const handleDeleteMember = async (memberId: string) => {
@@ -206,7 +180,6 @@ const MemberList = () => {
         <MemberTable
           members={currentMembers}
           onView={handleViewProfile}
-          onEdit={handleEditMember}
           onDelete={handleDeleteMember}
           userRole={userRole}
         />
@@ -277,19 +250,6 @@ const MemberList = () => {
               সকল ফিল্টার ক্লিয়ার করুন
             </button>
           </div>
-        )}
-
-        {/* Edit Member Modal */}
-        {selectedMemberId && (
-          <EditMember
-            isOpen={editModalOpen}
-            onClose={() => {
-              setEditModalOpen(false);
-              setSelectedMemberId(null);
-            }}
-            memberId={selectedMemberId}
-            onSuccess={handleEditSuccess}
-          />
         )}
       </div>
     </div>

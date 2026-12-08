@@ -12,7 +12,6 @@ interface Props {
   onClaim?: () => void;
   /** If true, render Claim Fee button (takes precedence over onCollect) */
   showClaimButton?: boolean;
-  onEdit?: () => void;
 }
 
 /** Tenure since joining: "2 years 5 months" */
@@ -35,7 +34,7 @@ const Info: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
   </div>
 );
 
-const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onClaim, showClaimButton = false, onEdit }) => {
+const AdminHeader: React.FC<Props> = ({ personal: p, lastUpdated, onCollect, onClaim, showClaimButton = false }) => {
   const statusLabel = p.status === 'active' ? 'Active Member' : p.status === 'pending' ? 'Pending' : 'Inactive';
   const statusCls = p.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
   const typeLabel = p.membershipType === 'regular' ? 'Regular' : 'Special';

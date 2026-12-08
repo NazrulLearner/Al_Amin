@@ -31,12 +31,14 @@ interface Props {
   /** Whether to show accounts & ledger */
   canViewLedger?: boolean;
   isModuleEnabled: (moduleKey: string | null) => boolean;
+  /** Personal Info tab-এর in-place save-এর পর page-level refetch trigger */
+  onSaved?: () => void;
 }
 
-const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEdit, canCollect = false, canViewActivity = false, canViewLedger = false, isModuleEnabled }) => {
+const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEdit, canCollect = false, canViewActivity = false, canViewLedger = false, isModuleEnabled, onSaved }) => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<AdminTabId>('overview');
-  const refreshKey = 0; // TODO: when real data arrives, make this a proper state to trigger refetch
+  const [refreshKey, setRefreshKey] = useState(0);
   const [snapshot, setSnapshot] = useState<FeeSnapshot | null>(null);
 
   useEffect(() => {
@@ -45,7 +47,6 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
     return () => { alive = false; };
   }, [memberId, refreshKey]);
 
-  const goEdit = canEdit ? () => navigate(`/members?edit=${memberId}`) : undefined;
   const goCollect = canCollect && !isOwnProfile ? () => navigate(`/contributions/entry?memberId=${memberId}`) : undefined;
   // When collecting their own fees, admins/collectors see "Claim Fee" which navigates to /contributions/claim
   const goClaim = isOwnProfile && canCollect ? () => navigate('/contributions/claim') : undefined;
@@ -63,8 +64,7 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
         <AdminHeader personal={data.personal} lastUpdated={data.lastUpdated}
           onCollect={goCollect}
           onClaim={goClaim}
-          showClaimButton={isOwnProfile && canCollect}
-          onEdit={goEdit} />
+          showClaimButton={isOwnProfile && canCollect} />
 
         <AdminKpiCards data={data} dueAmount={snapshot?.dueAmount ?? data.kpis.dueAmount} dueMonthCount={snapshot?.dueMonths.length ?? 0} />
 
@@ -80,8 +80,18 @@ const AdminProfileView: React.FC<Props> = ({ data, memberId, isOwnProfile, canEd
           ))}
         </nav>
 
-        {tab === 'overview' && <AdminOverviewTab data={data} snapshot={snapshot} onPrintId={printId} canPrintId={canEdit} onEdit={goEdit} />}
-        {tab === 'personal' && <PersonalInfoSection data={data} isOwnProfile={isOwnProfile} onEdit={goEdit} />}
+        {tab === 'overview' && <AdminOverviewTab data={data} snapshot={snapshot} onPrintId={printId} canPrintId={canEdit} />}
+        {tab === 'personal' && (
+          <PersonalInfoSection
+            data={data}
+            isOwnProfile={isOwnProfile}
+            canEdit={canEdit}
+            onSaved={() => {
+              setRefreshKey((k) => k + 1);
+              onSaved?.();
+            }}
+          />
+        )}
         {tab === 'savings-fees' && (
           <div className="space-y-5">
             <SavingsSharesSection data={data} refreshKey={refreshKey} />

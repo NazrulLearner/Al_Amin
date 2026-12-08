@@ -461,7 +461,6 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
                 />
                 <ERow label="Gender" value={draft.genderBn} onChange={(v) => set({ genderBn: v })} input="select" options={Object.values(GENDER_BN)} icon={<User size={14} />} />
                 <ERow label="Blood Group" value={draft.bloodGroup} onChange={(v) => set({ bloodGroup: v })} input="select" options={BLOOD_GROUPS} icon={<Heart size={14} />} />
-                <ERow label="Occupation" value={draft.occupation} onChange={(v) => set({ occupation: v })} icon={<Briefcase size={14} />} />
               </>
             ) : (
               <>

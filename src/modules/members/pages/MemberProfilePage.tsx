@@ -120,6 +120,7 @@ const MemberProfilePage: React.FC<Props> = ({ settings }) => {
       canViewActivity={hasPermission(memberPermissions.canViewActivityLog, role)}
       canViewLedger={hasPermission(memberPermissions.canViewLedger, role)}
       isModuleEnabled={isModuleEnabled}
+      onSaved={() => setReloadKey((k) => k + 1)}
     />
   );
 };

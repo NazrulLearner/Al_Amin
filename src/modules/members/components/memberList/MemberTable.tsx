@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion';
 import {
   Eye,
-  Edit,
   Trash2,
   User,
   Mail,
@@ -23,12 +22,11 @@ import { memberPermissions } from '../../permissions';
 interface MemberTableProps {
   members: SimpleMember[];
   onView: (memberId: string) => void;
-  onEdit: (memberId: string) => void;
   onDelete: (memberId: string) => void;
   userRole?: string;
 }
 
-const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: MemberTableProps) => {
+const MemberTable = ({ members = [], onView, onDelete, userRole }: MemberTableProps) => {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
   const getStatusColor = (status: string) => {
@@ -286,24 +284,13 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                         >
                           <Eye size={18} />
                         </button>
-                        {memberPermissions.canEditMember.includes(userRole ?? '') && (
-                          <button
-                            onClick={() => onEdit(member.id)}
-                            className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all hover:scale-105 bg-white border border-emerald-200 shadow-sm flex-shrink-0"
-                            title="Edit Member"
-                          >
-                            <Edit size={18} />
-                          </button>
-                        )}
-                        {memberPermissions.canDeleteMember.includes(userRole ?? '') && (
-                          <button
-                            onClick={() => onDelete(member.id)}
+                        <button
+                          onClick={() => onDelete(member.id)}
                             className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all hover:scale-105 bg-white border border-rose-200 shadow-sm flex-shrink-0"
                             title="Delete Member"
                           >
                             <Trash2 size={18} />
                           </button>
-                        )}
                       </div>
                     </td>
                   </tr>
@@ -410,15 +397,6 @@ const MemberTable = ({ members = [], onView, onEdit, onDelete, userRole }: Membe
                 <Eye size={14} className="mr-1.5" />
                 View
               </button>
-              {memberPermissions.canEditMember.includes(userRole ?? '') && (
-                <button
-                  onClick={() => onEdit(member.id)}
-                  className="flex-1 flex items-center justify-center px-3 py-2 bg-emerald-50 text-emerald-600 text-xs font-medium rounded-xl hover:bg-emerald-100 transition-colors border border-emerald-200"
-                >
-                  <Edit size={14} className="mr-1.5" />
-                  Edit
-                </button>
-              )}
               {memberPermissions.canDeleteMember.includes(userRole ?? '') && (
                 <button
                   onClick={() => onDelete(member.id)}

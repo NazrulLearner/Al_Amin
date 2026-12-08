@@ -22,7 +22,6 @@ interface Props {
   snapshot: FeeSnapshot | null;
   onPrintId?: () => void;
   canPrintId?: boolean;
-  onEdit?: () => void;
 }
 
 const Row: React.FC<{ k: string; v: React.ReactNode; valueCls?: string }> = ({ k, v, valueCls = '' }) => (
@@ -32,7 +31,7 @@ const Row: React.FC<{ k: string; v: React.ReactNode; valueCls?: string }> = ({ k
   </div>
 );
 
-const AdminOverviewTab: React.FC<Props> = ({ data, snapshot, onPrintId, canPrintId, onEdit }) => {
+const AdminOverviewTab: React.FC<Props> = ({ data, snapshot, onPrintId, canPrintId }) => {
   const per = data.personal;
 
   // Derive active loan list from data.financing
@@ -90,15 +89,6 @@ const AdminOverviewTab: React.FC<Props> = ({ data, snapshot, onPrintId, canPrint
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-50"
             >
               <FileText size={16} /> Print ID Card
-            </button>
-          )}
-          {onEdit && (
-            <button
-              type="button"
-              onClick={onEdit}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800 disabled:pointer-events-none disabled:opacity-50"
-            >
-              Edit Member
             </button>
           )}
         </div>
