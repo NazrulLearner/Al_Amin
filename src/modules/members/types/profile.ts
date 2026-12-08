@@ -53,6 +53,7 @@ export interface SystemMetadata {
   createdAt?: string;
   createdBy?: string;
   updatedAt?: string;
+  updatedBy?: string;
   deletedAt?: string;
   deletedBy?: string;
   isDeleted?: boolean;
@@ -163,6 +164,7 @@ export interface PersonalInformation {
   createdAt?: string;
   createdBy?: string;
   updatedAt?: string;
+  updatedBy?: string;
   deletedAt?: string;
   deletedBy?: string;
   isDeleted?: boolean;

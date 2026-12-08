@@ -99,6 +99,7 @@ export interface Member {
     createdBy: string;
     createdAt: Date;
     updatedAt?: Date | null;
+    updatedBy?: string | null;
     isDeleted: boolean;
     deletedAt?: Date | null;
     deletedBy?: string | null;

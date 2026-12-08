@@ -212,6 +212,7 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
       createdAt: isodate(m.metadata?.createdAt || m.createdAt),
       createdBy: m.metadata?.createdBy || m.createdBy || '',
       updatedAt: isodate(m.metadata?.updatedAt || m.updatedAt),
+      updatedBy: m.metadata?.updatedBy || '',
       deletedAt: isodate(m.metadata?.deletedAt),
       deletedBy: m.metadata?.deletedBy || '',
       isDeleted: m.metadata?.isDeleted || false,

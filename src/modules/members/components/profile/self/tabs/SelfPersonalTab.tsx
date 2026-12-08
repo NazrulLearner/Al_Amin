@@ -3,14 +3,16 @@
 // member-এর তথ্য দেখানোর + edit mode-এ amber-tinted input দিয়ে তথ্য পরিবর্তন (Firebase এ save)
 // • Verification ও System Metadata card এখানে দেখানো হয় না
 // • Membership/Financial fields system-managed — এগুলো শুধু দেখানো হয়, edit হয় না
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
 import {
   User, Phone, Mail, Users, Pencil, CreditCard, Heart, Briefcase,
   MapPin, Calendar, ShieldCheck, IdCard, Home, Banknote, CheckCircle,
-  Save, X,
+  Save, X, Lock, Clock,
 } from 'lucide-react';
+import { collections } from '../../../../../../services/firebase/firebaseCollections';
 import type { MemberProfileFullData } from '../../../../types/profile';
-import { formatDateBD } from '../../helpers';
+import { formatDateBD, formatDateTimeBD } from '../../helpers';
 import { memberService } from '../../../../services/memberService';
 import { useAuth } from '../../../../../../app/providers/AuthProvider';
 import type { Member } from '../../../../types/member';
@@ -122,6 +124,24 @@ const ERow: React.FC<{
   </div>
 );
 
+/* ─── Sensitive read-only row — edit mode-এও read-only, admin badge show hoy ── */
+const SensitiveRow: React.FC<{ label: string; value: React.ReactNode; icon?: React.ReactNode; wide?: boolean }> =
+  ({ label, value, icon, wide }) => (
+    <div className={`flex items-center gap-2 py-1 ${wide ? '' : 'border-b border-amber-100/70'} last:border-0`}>
+      {icon && (
+        <div className="flex-shrink-0 w-5 text-gray-300 flex items-center justify-center">{icon}</div>
+      )}
+      <div className="flex-shrink-0 w-full sm:w-36 lg:w-40 text-[11px] text-amber-700 font-medium leading-snug">{label}</div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[12px] leading-snug break-words text-gray-500">{value}</p>
+      </div>
+      <span className="flex-shrink-0 inline-flex items-center gap-0.5 text-[10px] text-amber-600 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 font-medium">
+        <Lock size={9} />
+        Admin
+      </span>
+    </div>
+  );
+
 /* ─── Badge helpers ──────────────────────────────────────────────── */
 const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
   const map: Record<string, { cls: string; label: string }> = {
@@ -171,13 +191,14 @@ const BloodGroupBadge: React.FC<{ group: string }> = ({ group }) => (
 
 const isoToInputDate = (iso: string) => (iso ? iso.split('T')[0] : '');
 
-/* ─── Edit state — শুধু member-owned fields (system-managed নয়) ───── */
+/* ─── Edit state — শুধু normal (member-owned) fields.
+   Sensitive: NID / Nominee / Photo — admin-edit-only, এখানে input নেই
+   Nominee share — somity-তে concept নেই, field-ই থাকছে না */
 interface EditState {
   fullName: string;
   firstName: string;
   middleName: string;
   lastName: string;
-  nidNumber: string;
   dob: string;
   genderBn: string;
   bloodGroup: string;
@@ -188,11 +209,6 @@ interface EditState {
   fatherName: string;
   motherName: string;
   spouseName: string;
-  nomineeName: string;
-  nomineeRelation: string;
-  nomineeNid: string;
-  nomineePhone: string;
-  nomineeShare: string;
   addressCountry: string;
   addressDivision: string;
   addressDistrict: string;
@@ -204,78 +220,57 @@ interface EditState {
   permanentAddress: string;
 }
 
+const freshDraft = (p: MemberProfileFullData['personal']): EditState => ({
+  fullName: p.fullName || '',
+  firstName: p.firstName || '',
+  middleName: p.middleName || '',
+  lastName: p.lastName || '',
+  dob: isoToInputDate(p.dob || ''),
+  genderBn: p.gender || '',
+  bloodGroup: p.bloodGroup || '',
+  occupation: p.occupation || '',
+  phone: p.phone || '',
+  alternatePhone: p.alternatePhone || '',
+  email: p.email || '',
+  fatherName: p.fatherName || '',
+  motherName: p.motherName || '',
+  spouseName: p.spouseName || '',
+  addressCountry: p.addressCountry || 'Bangladesh',
+  addressDivision: p.addressDivision || '',
+  addressDistrict: p.addressDistrict || '',
+  addressUpazila: p.addressUpazila || '',
+  addressUnion: p.addressUnion || '',
+  addressVillage: p.addressVillage || '',
+  presentAddress: p.presentAddress || '',
+  sameAsPresent: p.addressSameAsPresent ? 'yes' : '',
+  permanentAddress: p.permanentAddress || '',
+});
+
 const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
   const p = data.personal;
   const { user } = useAuth();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [draft, setDraft] = useState<EditState>(() => ({
-    fullName: p.fullName || '',
-    firstName: p.firstName || '',
-    middleName: p.middleName || '',
-    lastName: p.lastName || '',
-    nidNumber: p.nidNumber || '',
-    dob: isoToInputDate(p.dob || ''),
-    genderBn: p.gender || '',
-    bloodGroup: p.bloodGroup || '',
-    occupation: p.occupation || '',
-    phone: p.phone || '',
-    alternatePhone: p.alternatePhone || '',
-    email: p.email || '',
-    fatherName: p.fatherName || '',
-    motherName: p.motherName || '',
-    spouseName: p.spouseName || '',
-    nomineeName: p.nomineeName || '',
-    nomineeRelation: p.nomineeRelation || '',
-    nomineeNid: p.nomineeNid || '',
-    nomineePhone: p.nomineePhone || '',
-    nomineeShare: p.nomineeShare !== undefined && p.nomineeShare !== null ? String(p.nomineeShare) : '',
-    addressCountry: p.addressCountry || 'Bangladesh',
-    addressDivision: p.addressDivision || '',
-    addressDistrict: p.addressDistrict || '',
-    addressUpazila: p.addressUpazila || '',
-    addressUnion: p.addressUnion || '',
-    addressVillage: p.addressVillage || '',
-    presentAddress: p.presentAddress || '',
-    sameAsPresent: p.addressSameAsPresent ? 'yes' : '',
-    permanentAddress: p.permanentAddress || '',
-  }));
+  const [draft, setDraft] = useState<EditState>(() => freshDraft(p));
+
+  /* Lightweight audit — "last edited by" name resolution (uid → fullName) */
+  const [editedByName, setEditedByName] = useState<string>('');
+  useEffect(() => {
+    const uid = p.updatedBy;
+    if (!uid || uid === 'system') return;
+    getDoc(doc(collections.users(), uid))
+      .then((snap) => {
+        const u: any = snap.exists() ? snap.data() : null;
+        setEditedByName(u?.fullName || u?.firstName || '');
+      })
+      .catch(() => setEditedByName(''));
+  }, [p.updatedBy]);
 
   const set = (patch: Partial<EditState>) => setDraft((d) => ({ ...d, ...patch }));
 
   const startEdit = () => {
-    setDraft({
-      fullName: p.fullName || '',
-      firstName: p.firstName || '',
-      middleName: p.middleName || '',
-      lastName: p.lastName || '',
-      nidNumber: p.nidNumber || '',
-      dob: isoToInputDate(p.dob || ''),
-      genderBn: p.gender || '',
-      bloodGroup: p.bloodGroup || '',
-      occupation: p.occupation || '',
-      phone: p.phone || '',
-      alternatePhone: p.alternatePhone || '',
-      email: p.email || '',
-      fatherName: p.fatherName || '',
-      motherName: p.motherName || '',
-      spouseName: p.spouseName || '',
-      nomineeName: p.nomineeName || '',
-      nomineeRelation: p.nomineeRelation || '',
-      nomineeNid: p.nomineeNid || '',
-      nomineePhone: p.nomineePhone || '',
-      nomineeShare: p.nomineeShare !== undefined && p.nomineeShare !== null ? String(p.nomineeShare) : '',
-      addressCountry: p.addressCountry || 'Bangladesh',
-      addressDivision: p.addressDivision || '',
-      addressDistrict: p.addressDistrict || '',
-      addressUpazila: p.addressUpazila || '',
-      addressUnion: p.addressUnion || '',
-      addressVillage: p.addressVillage || '',
-      presentAddress: p.presentAddress || '',
-      sameAsPresent: p.addressSameAsPresent ? 'yes' : '',
-      permanentAddress: p.permanentAddress || '',
-    });
+    setDraft(freshDraft(p));
     setEditing(true);
     setMessage(null);
   };
@@ -285,14 +280,26 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
     setMessage(null);
   };
 
-  /** Save — Firestore-এ real write (EditMember-এর same pattern, reference-হিসেবে) */
+  /** Save — Firestore-এ real write.
+   * • DOB future date block
+   * • email format check (খালি হলে skip)
+   * • NID / nominee / photo এখানে write হয় না — sensitive, admin edit-ই করে */
   const handleSave = async () => {
     if (!draft.fullName.trim()) {
-      setMessage({ ok: false, text: 'নাম অবশ্য্যই দিতে হবে।' });
+      setMessage({ ok: false, text: 'নাম অবশ্যই দিতে হবে।' });
       return;
     }
     if (!draft.phone.trim()) {
-      setMessage({ ok: false, text: 'মোবাইল নম্বর অবশ্য্যই দিতে হবে।' });
+      setMessage({ ok: false, text: 'মোবাইল নম্বর অবশ্যই দিতে হবে।' });
+      return;
+    }
+    if (draft.dob && new Date(draft.dob) > new Date()) {
+      setMessage({ ok: false, text: 'জন্ম তারিখ ভবিষ্যতের হতে পারে না।' });
+      return;
+    }
+    const em = draft.email.trim();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      setMessage({ ok: false, text: 'ইমেইল ফরম্যাট সঠিক নয়।' });
       return;
     }
 
@@ -305,8 +312,7 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
         fullName: draft.fullName.trim(),
         phone: draft.phone.trim(),
         alternatePhone: draft.alternatePhone.trim() || undefined,
-        email: draft.email.trim() || undefined,
-        nidNumber: draft.nidNumber.trim() || undefined,
+        email: em || undefined,
         dateOfBirth: draft.dob,
         gender: GENDER_KEY_FROM_BN(draft.genderBn),
         bloodGroup: draft.bloodGroup,
@@ -314,13 +320,6 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
         fatherName: draft.fatherName.trim(),
         motherName: draft.motherName.trim(),
         spouseName: draft.spouseName.trim() || undefined,
-        nominee: {
-          name: draft.nomineeName.trim(),
-          relation: draft.nomineeRelation.trim(),
-          nid: draft.nomineeNid.trim(),
-          phone: draft.nomineePhone.trim(),
-          share: draft.nomineeShare.trim() !== '' ? (Number(draft.nomineeShare) || 0) : 0,
-        },
         address: {
           country: draft.addressCountry.trim() || 'Bangladesh',
           division: draft.addressDivision.trim(),
@@ -367,36 +366,51 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
   return (
     <div className="space-y-3">
 
-      {/* ═══ Top bar — Edit / Save option ═══ */}
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-bold text-gray-800 mr-auto">আমার তথ্য</h2>
-        {!editing ? (
-          <button
-            onClick={startEdit}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-colors text-xs font-semibold border border-emerald-100 shadow-sm"
-          >
-            <Pencil size={14} />
-            Edit
-          </button>
-        ) : (
-          <>
+      {/* ═══ Top bar — Edit / Save option + lightweight audit (last edited by) ═══ */}
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-bold text-gray-800 mr-auto">আমার তথ্য</h2>
+          {!editing ? (
             <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-60 text-white rounded-xl transition-colors text-xs font-semibold shadow-sm"
+              onClick={startEdit}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-colors text-xs font-semibold border border-emerald-100 shadow-sm"
             >
-              <Save size={14} />
-              {saving ? 'Saving…' : 'Save'}
+              <Pencil size={14} />
+              Edit
             </button>
-            <button
-              onClick={cancelEdit}
-              disabled={saving}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-60 rounded-xl transition-colors text-xs font-semibold border border-gray-200"
-            >
-              <X size={14} />
-              Cancel
-            </button>
-          </>
+          ) : (
+            <>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-60 text-white rounded-xl transition-colors text-xs font-semibold shadow-sm"
+              >
+                <Save size={14} />
+                {saving ? 'Saving…' : 'Save'}
+              </button>
+              <button
+                onClick={cancelEdit}
+                disabled={saving}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-60 rounded-xl transition-colors text-xs font-semibold border border-gray-200"
+              >
+                <X size={14} />
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+        {/* Audit — last edit kkon, kobe (lightweight, full audit_logs nei) */}
+        {p.updatedAt && (
+          <p className="flex items-center gap-1 text-[11px] text-gray-400">
+            <Clock size={11} />
+            Last edited by{' '}
+            <span className="text-gray-500 font-medium">
+              {p.updatedBy && p.updatedBy !== 'system'
+                ? (editedByName || p.updatedBy)
+                : 'System/Admin'}
+            </span>{' '}
+            on {formatDateTimeBD(p.updatedAt)}
+          </p>
         )}
       </div>
 
@@ -404,6 +418,7 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-[12px] text-amber-800 shadow-sm">
           <span className="font-semibold">Edit mode</span> — নিচের amber-colored input-গুলোতে আপনার তথ্য পরিবর্তন করুন।
           Save দিলে Firestore-এ আপডেট হবে। Membership ও Financial field system-managed, তাই এগুলো edit করা যাবে না।
+          NID, Nominee ও Photo field-গুলো sensitive — শুধু Admin edit করতে পারে, এখানে শুধু দেখা যাচ্ছে।
         </div>
       )}
       {message && (
@@ -437,8 +452,13 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
                 <ERow label="First Name" value={draft.firstName} onChange={(v) => set({ firstName: v })} icon={<User size={14} />} />
                 <ERow label="Middle Name" value={draft.middleName} onChange={(v) => set({ middleName: v })} icon={<User size={14} />} />
                 <ERow label="Last Name" value={draft.lastName} onChange={(v) => set({ lastName: v })} icon={<User size={14} />} />
-                <ERow label="National ID (NID)" value={draft.nidNumber} onChange={(v) => set({ nidNumber: v })} icon={<CreditCard size={14} />} />
+                <ERow label="Occupation" value={draft.occupation} onChange={(v) => set({ occupation: v })} icon={<Briefcase size={14} />} />
                 <ERow label="Date of Birth" value={draft.dob} onChange={(v) => set({ dob: v })} input="date" icon={<Calendar size={14} />} />
+                <SensitiveRow
+                  label="National ID (NID)"
+                  value={p.nidNumber ? <span className="font-mono">{p.nidNumber}</span> : NILL}
+                  icon={<CreditCard size={14} />}
+                />
                 <ERow label="Gender" value={draft.genderBn} onChange={(v) => set({ genderBn: v })} input="select" options={Object.values(GENDER_BN)} icon={<User size={14} />} />
                 <ERow label="Blood Group" value={draft.bloodGroup} onChange={(v) => set({ bloodGroup: v })} input="select" options={BLOOD_GROUPS} icon={<Heart size={14} />} />
                 <ERow label="Occupation" value={draft.occupation} onChange={(v) => set({ occupation: v })} icon={<Briefcase size={14} />} />
@@ -547,11 +567,10 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
                 <ERow label="Mother's Name" value={draft.motherName} onChange={(v) => set({ motherName: v })} icon={<Users size={14} />} />
                 <ERow label="Spouse's Name" value={draft.spouseName} onChange={(v) => set({ spouseName: v })} icon={<Heart size={14} />} />
                 <div className="my-2 border-t border-dashed border-amber-200" />
-                <ERow label="Nominee Name" value={draft.nomineeName} onChange={(v) => set({ nomineeName: v })} icon={<Users size={14} />} />
-                <ERow label="Nominee Relation" value={draft.nomineeRelation} onChange={(v) => set({ nomineeRelation: v })} icon={<Users size={14} />} />
-                <ERow label="Nominee NID" value={draft.nomineeNid} onChange={(v) => set({ nomineeNid: v })} icon={<CreditCard size={14} />} />
-                <ERow label="Nominee Phone" value={draft.nomineePhone} onChange={(v) => set({ nomineePhone: v })} icon={<Phone size={14} />} />
-                <ERow label="Nominee Share %" value={draft.nomineeShare} onChange={(v) => set({ nomineeShare: v })} placeholder="0-100" icon={<User size={14} />} />
+                <SensitiveRow label="Nominee Name" value={fmtText(p.nomineeName)} icon={<Users size={14} />} />
+                <SensitiveRow label="Nominee Relation" value={fmtText(p.nomineeRelation)} icon={<Users size={14} />} />
+                <SensitiveRow label="Nominee NID" value={fmtText(p.nomineeNid)} icon={<CreditCard size={14} />} />
+                <SensitiveRow label="Nominee Phone" value={fmtText(p.nomineePhone)} icon={<Phone size={14} />} />
               </>
             ) : (
               <>
@@ -561,19 +580,18 @@ const SelfPersonalTab: React.FC<Props> = ({ data, onSaved }) => {
                 <div className="my-2 border-t border-dashed border-lime-200" />
                 <RRow
                   label="Nominee Name"
-                  value={fmtText(p.nomineeName)}
-                  badge={p.nomineeRelation ? (
-                    <span className="text-[11px] text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full font-medium border border-purple-100">{p.nomineeRelation}</span>
-                  ) : undefined}
+                  value={
+                    <>
+                      {fmtText(p.nomineeName)}
+                      {p.nomineeRelation && (
+                        <span className="ml-2 inline-block text-[11px] text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full font-medium border border-purple-100 align-middle">{p.nomineeRelation}</span>
+                      )}
+                    </>
+                  }
                   icon={<Users size={14} />}
                 />
                 <RRow label="Nominee NID" value={fmtText(p.nomineeNid)} icon={<CreditCard size={14} />} />
                 <RRow label="Nominee Phone" value={fmtText(p.nomineePhone)} icon={<Phone size={14} />} />
-                <RRow
-                  label="Nominee Share %"
-                  value={p.nomineeShare !== undefined && p.nomineeShare !== null ? `${p.nomineeShare}%` : NILL}
-                  icon={<User size={14} />}
-                />
               </>
             )}
           </Card>
