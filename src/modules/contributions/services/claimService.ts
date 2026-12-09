@@ -1,6 +1,6 @@
 // src/modules/contributions/services/claimService.ts
 //
-// ✅ REAL (Firestore). Collection: `feeClaims` — doc ID = claimId (যেমন CL-2026-001)
+// ✅ REAL (Firestore). Collection: `fee_claims` — doc ID = claimId (যেমন CL-2026-001)
 //    counter: `counters/feeClaims-<year>` (runTransaction এ sequential claimId)
 //
 // • বকেয়া/পরিশোধিত মাস -> memberDueService.getMemberFeeStatus() (Contribution Entry এর হিসাবের সাথে হুবহু এক)
@@ -22,9 +22,8 @@ import { monthKey, shiftMonth } from '../utils/claimHelpers';
 import { memberDueService } from './memberDueService';
 import { feesService } from './contributionService';
 
-const CLAIMS = 'feeClaims';
-const claimsCol = () => collection(db, CLAIMS);
-const claimDoc = (claimId: string) => doc(db, CLAIMS, claimId);
+const claimsCol = () => collections.feeClaims();
+const claimDoc = (claimId: string) => collections.feeClaim(claimId);
 
 /** Firestore undefined সহ্য করে না */
 const clean = <T,>(o: T): T => JSON.parse(JSON.stringify(o));
@@ -162,7 +161,7 @@ export const claimService = {
     const clash = existing.some(
       (c) => c.status === 'pending' && c.months.some((m) => input.months.some((n) => n.month === m.month && n.year === m.year)),
     );
-    if (clash) throw new Error('এই মাসের জন্য আগেই একটি দাবি জমা আছে।');
+    if (clash) throw new Error('A claim for this month is already submitted.');
 
     const claimId = await nextClaimId();
     const claim: FeeClaim = { ...input, id: claimId, claimId, status: 'pending', createdAt: new Date().toISOString() };
@@ -174,8 +173,8 @@ export const claimService = {
   async cancelClaim(claimId: string, memberId: string): Promise<void> {
     const snap = await getDoc(claimDoc(claimId));
     const c = snap.exists() ? (snap.data() as FeeClaim) : null;
-    if (!c || c.memberId !== memberId) throw new Error('দাবি পাওয়া যায়নি।');
-    if (c.status !== 'pending') throw new Error('যাচাই শুরু হয়ে গেছে, এখন প্রত্যাহার করা যাবে না।');
+    if (!c || c.memberId !== memberId) throw new Error('Claim not found.');
+    if (c.status !== 'pending') throw new Error('This claim is already reviewed and cannot be cancelled.');
     await updateDoc(claimDoc(claimId), { status: 'cancelled' });
   },
 
@@ -190,15 +189,36 @@ export const claimService = {
   ): Promise<FeeClaim> {
     const snap = await getDoc(claimDoc(claimId));
     const c = snap.exists() ? (snap.data() as FeeClaim) : null;
-    if (!c || c.status !== 'pending') throw new Error('দাবিটি আর pending নেই।');
+    if (!c || c.status !== 'pending') throw new Error('This claim is no longer pending.');
 
     // Self-approval প্রতিরোধ: reviewer নিজেই claim-er member হলে (কেউ না হোক) approve করা যাবে না
     if (reviewer?.memberId && reviewer.memberId === c.memberId) {
-      throw new Error('নিজের ফি দাবি নিজে অনুমোদন করা যাবে না। অন্য একজন authorized person এটি অনুমোদন করবেন।');
+      throw new Error('You cannot approve your own claim. Another admin must approve it.');
     }
+
+    // Same receipt/transaction ID format as Contribution Entry (from Settings → Collection)
+    const settingsSnap = await getDoc(collections.somitySettings());
+    const cfg: any = settingsSnap.exists() ? settingsSnap.data()?.collection : undefined;
+
+    // Amount is typed by the client, so verify it against Settings
+    const fee = await memberDueService.getMemberMonthlyFee(c.memberId);
+    if (c.totalAmount !== fee * c.months.length || c.months.some((m) => m.amount !== fee)) {
+      throw new Error(`Amount mismatch: expected ${fee * c.months.length}. Reject this claim.`);
+    }
+    if (c.method === 'cash' && !c.collectorConfirmed) {
+      throw new Error('The collector has not confirmed this cash yet.');
+    }
+    const name = c.collectorName?.trim();
+    const collector = cfg?.collectorSettings?.collectors?.find(
+      (x: any) => x.memberName?.trim().toLowerCase() === name?.toLowerCase());
 
     const res = await feesService.addFeePayment({
       ...toFeePaymentRequest(c),
+      receiptPrefix: cfg?.receiptPrefix || 'RCPT-',
+      receiptFooter: cfg?.receiptFooter || '',
+      collectorId: c.method === 'cash' ? collector?.id || name : undefined,
+      collectorName: c.method === 'cash' ? collector?.memberName || name : undefined,
+      collectorMemberId: c.method === 'cash' ? collector?.memberId : undefined,
       enteredById: reviewer?.id,
       enteredByMemberId: reviewer?.memberId,
       enteredByName: reviewerName,
@@ -210,10 +230,10 @@ export const claimService = {
   },
 
   async rejectClaim(claimId: string, reason: string, reviewerName: string): Promise<FeeClaim> {
-    if (!reason.trim()) throw new Error('বাতিলের কারণ লিখুন।');
+    if (!reason.trim()) throw new Error('Enter a rejection reason.');
     const snap = await getDoc(claimDoc(claimId));
     const c = snap.exists() ? (snap.data() as FeeClaim) : null;
-    if (!c || c.status !== 'pending') throw new Error('দাবিটি আর pending নেই।');
+    if (!c || c.status !== 'pending') throw new Error('This claim is no longer pending.');
     const patch = { status: 'rejected' as const, rejectReason: reason.trim(), reviewedBy: reviewerName, reviewedAt: new Date().toISOString() };
     await updateDoc(claimDoc(claimId), patch);
     return { ...c, ...patch };
@@ -239,8 +259,8 @@ export const claimService = {
   async confirmCashReceived(claimId: string, collectorName: string): Promise<FeeClaim> {
     const snap = await getDoc(claimDoc(claimId));
     const c = snap.exists() ? (snap.data() as FeeClaim) : null;
-    if (!c || c.status !== 'pending') throw new Error('দাবিটি আর pending নেই।');
-    if (c.method !== 'cash') throw new Error('শুধু নগদ টাকার দাবি confirm করা যায়।');
+    if (!c || c.status !== 'pending') throw new Error('This claim is no longer pending.');
+    if (c.method !== 'cash') throw new Error('Only cash claims can be confirmed.');
     const patch = { collectorConfirmed: true, collectorConfirmedBy: collectorName, collectorConfirmedAt: new Date().toISOString() };
     await updateDoc(claimDoc(claimId), patch);
     return { ...c, ...patch };

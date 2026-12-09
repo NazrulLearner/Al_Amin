@@ -1,6 +1,6 @@
 # Al Amin Somity — Complete App File Structure Directory
 
-> **Generated on:** 2026-11-28  
+> **Generated on:** 2026-12-09  
 > **Scope:** Full codebase file, folder, components, context, services, and configuration tree.
 
 ---
@@ -8,22 +8,46 @@
 ## 1. Project Root & Configuration
 
 ```text
+├── .claude/
+│   └── settings.local.json
 ├── .env
 ├── .firebaserc
+├── .gitignore
 ├── .vscode/
 │   └── settings.json
 ├── CLAUDE.md
 ├── COLLECTOR_CHANGES_SUMMARY.md
 ├── COLLECTOR_ROLE_DOCUMENTATION.md
 ├── COLLECTOR_USAGE_GUIDE.md
+├── README.md
+├── build-check.txt
+├── dist/                  # build output (gitignored)
 ├── eslint.config.js
 ├── firebase.json
+├── functions/             # dormant — see §3
 ├── index.html
-├── package.json
+├── node_modules/          # installed deps (gitignored)
 ├── package-lock.json
+├── package.json
 ├── postcss.config.js
-├── README.md
+├── public/
+│   └── vite.svg
+├── screenshots/           # manual responsive-test captures
+│   ├── 320px.png
+│   ├── 375px.png
+│   ├── 375px-debug.png
+│   ├── 390px.png
+│   ├── 430px.png
+│   ├── 768px.png
+│   ├── 1024px.png
+│   └── 1280px.png
+├── scripts/
+│   └── test-responsive.js
+├── stats.html             # build-size analysis report
 ├── tailwind.config.js
+├── test-navigation-links.cjs
+├── test-public-routes.cjs
+├── tsconfig.app.tsbuildinfo
 ├── tsconfig.json
 ├── tsconfig.app.json
 ├── tsconfig.node.json
@@ -85,6 +109,8 @@ src/
 ├── App.tsx
 ├── main.tsx
 ├── index.css
+├── assets/
+│   └── react.svg
 ├── lib/
 │   └── utils.ts
 ├── app/
@@ -114,7 +140,8 @@ src/
 │   │   ├── Common/
 │   │   │   ├── AmountDisplay.tsx
 │   │   │   ├── BankInfoCard.tsx
-│   │   │   └── BankInfoFields.tsx
+│   │   │   ├── BankInfoFields.tsx
+│   │   │   └── Pagination.tsx
 │   │   └── ui/
 │       │   ├── button.tsx
 │       │   ├── card.tsx
@@ -126,7 +153,8 @@ src/
 │       │   └── tabs.tsx
 │   ├── data/
 │   │   ├── bangladesh.json
-│   │   └── divisions.json
+│   │   ├── divisions.json
+│   │   └── districts.json
 │   └── export/
 │       ├── ExcelExport.tsx
 │       ├── ExportMenu.tsx
@@ -320,7 +348,8 @@ src/modules/contributions/
 │   ├── claims.ts
 │   └── contributions.ts
 └── utils/
-    └── claimHelpers.ts
+    ├── claimHelpers.ts
+    └── claimRoles.ts
 ```
 
 ### 5.8 Deposits Module (`src/modules/deposits/`)
@@ -344,11 +373,19 @@ src/modules/deposits/
 ### 5.9 Dashboards Module (`src/modules/dashboards/`)
 ```text
 src/modules/dashboards/
+├── components/
+│   ├── ChangeRequestsCard.tsx
+│   ├── ClaimsSummaryCard.tsx
+│   ├── QuickLinks.tsx
+│   └── RoleDashboardShell.tsx
 ├── pages/
+│   ├── AccountantDashboard.tsx
 │   ├── AdminDashboard.tsx
 │   ├── CashierDashboard.tsx
 │   ├── CollectorDashboard.tsx
-│   └── MemberDashboard.tsx
+│   ├── ManagerDashboard.tsx
+│   ├── MemberDashboard.tsx
+│   └── PresidentDashboard.tsx
 └── routes.tsx
 ```
 
@@ -423,6 +460,8 @@ src/modules/financing/
 src/modules/Investments/
 ├── INVESTMENT_MODULE_NOTES.md
 ├── investments.css
+├── firestore.rules.template
+├── tailwind-tokens.optional.md
 ├── menu.ts
 ├── permissions.ts
 ├── routes.tsx
@@ -489,55 +528,58 @@ src/modules/members/
 │   │   ├── MemberTable.tsx
 │   │   ├── SearchFilter.tsx
 │   │   └── StatisticsCards.tsx
-│   ├── profile/
-│   │   ├── MemberProfileHeader.tsx
-│   │   ├── MemberProfileMobileMenu.tsx
-│   │   ├── MemberProfileOverview.tsx
-│   │   ├── MemberProfileSectionContent.tsx
-│   │   ├── MemberProfileSections.tsx
-│   │   ├── ProfileHeader.tsx
-│   │   ├── ProfileLayout.tsx
-│   │   ├── ProfileTabs.tsx
-│   │   ├── SectionConfig.tsx
-│   │   ├── TabNavigation.tsx
-│   │   ├── helpers.ts
-│   │   ├── types.ts
-│   │   ├── overview/
-│   │   │   ├── OverviewKpiCards.tsx
-│   │   │   └── RecentTransactions.tsx
-│   │   └── sections/
-│   │       ├── AccountsLedgerSection.tsx
-│   │       ├── ActivityHistorySection.tsx
-│   │       ├── DocumentsReportsSection.tsx
-│   │       ├── FeesPaymentsSection.tsx
-│   │       ├── FinancingSection.tsx
-│   │       ├── InvestmentsSection.tsx
-│   │       ├── PersonalInfoSection.tsx
-│   │       └── SavingsSharesSection.tsx
-│   └── tabs/
-│       ├── DocumentsTab.tsx
-│       ├── FeesTab.tsx
-│       ├── FinanceTab.tsx
-│       ├── FinancingTab.tsx
-│       ├── InvestmentTab.tsx
-│       ├── OverviewTab.tsx
-│       └── PersonalInfoTab.tsx
-├── data/
-│   └── mockMemberProfileData.ts
+│   └── profile/
+│       ├── ProfileStates.tsx
+│       ├── admin/
+│       │   ├── index.ts
+│       │   ├── AdminHeader.tsx
+│       │   ├── AdminKpiCards.tsx
+│       │   ├── AdminProfileView.tsx
+│       │   ├── adminProfile.constants.ts
+│       │   └── tabs/
+│       │       └── AdminOverviewTab.tsx
+│       ├── helpers.ts
+│       ├── self/
+│       │   ├── index.ts
+│       │   ├── SelfFeeStrip.tsx
+│       │   ├── SelfHeader.tsx
+│       │   ├── SelfKpiCards.tsx
+│       │   ├── SelfProfileView.tsx
+│       │   ├── SelfUi.tsx
+│       │   ├── selfProfile.constants.ts
+│       │   └── tabs/
+│       │       ├── SelfDocumentsTab.tsx
+│       │       ├── SelfFeesTab.tsx
+│       │       ├── SelfLoanInvestTab.tsx
+│       │       ├── SelfOverviewTab.tsx
+│       │       └── SelfPersonalTab.tsx
+│       └── sections/
+│           ├── AccountsLedgerSection.tsx
+│           ├── ActivityHistorySection.tsx
+│           ├── DocumentsReportsSection.tsx
+│           ├── FeesPaymentsSection.tsx
+│           ├── FinancingSection.tsx
+│           ├── InvestmentsSection.tsx
+│           ├── PersonalInfoSection.tsx
+│           └── SavingsSharesSection.tsx
 ├── menu.ts
 ├── pages/
 │   ├── AddMember.tsx
+│   ├── ChangeRequests.tsx
 │   ├── MemberProfilePage.tsx
 │   ├── MembersPage.tsx
 │   └── my-profile.tsx
 ├── permissions.ts
 ├── routes.tsx
 ├── services/
+│   ├── memberProfileService.ts
 │   ├── memberQueryService.ts
 │   ├── memberService.ts
-│   └── memberValidation.ts
+│   ├── memberValidation.ts
+│   └── selfProfileService.ts
 ├── types/
-│   └── member.ts
+│   ├── member.ts
+│   └── profile.ts
 └── utils/
     ├── imageCompression.ts
     └── memberExport.ts

@@ -238,7 +238,7 @@ const FeesHistory: React.FC = () => {
   };
 
   const handleViewReceipt = (transaction: FeeTransaction) => {
-    navigate(`/fees/receipt/${transaction.receiptId}`);
+    navigate(`/contributions/receipt/${transaction.receiptId}`);
   };
 
   const filteredTransactions = transactions.filter(t =>

@@ -1,5 +1,7 @@
 // src/modules/contributions/pages/ContributionEntry.tsx
 
+import { getDoc } from 'firebase/firestore';
+import { collections } from '../../../services/firebase/firebaseCollections';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Save, X, Loader2, Hash, FileText, UserCheck, Calendar } from 'lucide-react';
@@ -131,6 +133,8 @@ const ContributionEntry: React.FC = () => {
   const collectorEnabled = collectorSettings?.enabled ?? false;
   const activeCollectors: CollectorAssignment[] = collectorSettings?.collectors?.filter((c: CollectorAssignment) => c.isActive) || [];
   const selectedCollector = activeCollectors.find(c => c.id === selectedCollectorId);
+  // Money deposited straight into a somity bank account does not need a collector
+  const collectorRequired = collectorEnabled && formData.collectionStatus !== 'deposited';
 
   const activeSomityAccounts = somityBankAccounts.filter(acc => acc.isActive);
   const activeCollectorAccounts = collectorBankAccounts.filter(acc => acc.isActive);
@@ -210,7 +214,10 @@ const ContributionEntry: React.FC = () => {
   const loadMembers = async () => {
     try {
       const membersData = await memberService.getSimpleMembers();
-      setMembers(membersData as SimpleMember[]);
+      // Fee = shares x amount per share (same rule as claims and dues)
+      const perShare = Number((await getDoc(collections.somitySettings())).data()?.fee?.amountPerShare);
+      if (!perShare) toast.error('Set the fee per share in Settings first.');
+      setMembers((membersData as SimpleMember[]).map(m => ({ ...m, monthlyFee: (m.shareCount || 1) * (perShare || 0) })));
     } catch (error) {
       console.error('Error loading members:', error);
       toast.error('সদস্য লোড করতে ব্যর্থ');
@@ -308,7 +315,7 @@ const ContributionEntry: React.FC = () => {
       depositorId: shouldShowBankDepositFields ? formData.depositorId : undefined,
       referenceNo: formData.referenceNo || (shouldShowBankDepositFields ? formData.bankReference : undefined),
       existingPaidMonths: feeStatus?.paidMonths,
-      collectorEnabled: collectorEnabled,
+      collectorEnabled: collectorRequired,
       hasCollectors: activeCollectors.length > 0,
       selectedCollectorId: selectedCollectorId,
     });
@@ -359,7 +366,7 @@ const ContributionEntry: React.FC = () => {
       setSubmitting(false);
 
       // ✅ Simple alert that ALWAYS works
-      const message = `✅ অবদান জমা সফল!\n\nসদস্য: ${selectedMember.fullName}\nমাস: ${formData.numberOfMonths}\nপরিমাণ: ৳${formData.totalAmount.toLocaleString()}\n\nরসিদ নং: ${result.receiptId}\n\nOK ক্লিক করলে রসিদ দেখাবে`;
+      const message = `✅ Contribution saved!\n\nMember: ${selectedMember.fullName}\nMonths: ${formData.numberOfMonths}\nAmount: ৳${formData.totalAmount.toLocaleString()}\n\nReceipt no: ${result.receiptId}\n\nClick OK to view the receipt`;
       
       const userClicked = window.confirm(message);
       
@@ -497,15 +504,17 @@ const ContributionEntry: React.FC = () => {
                         collectors={activeCollectors}
                         selectedCollectorId={selectedCollectorId}
                         onSelect={(collectorId) => {
-                          setSelectedCollectorId(collectorId);
-                          setFormData(prev => ({
+                          // click the selected collector again to clear it
+                          setSelectedCollectorId(collectorId === selectedCollectorId ? '' : collectorId);
+                          // keep the chosen somity account when depositing directly
+                          if (formData.collectionStatus !== 'deposited') setFormData(prev => ({
                             ...prev,
                             bankAccountId: '',
                             bankAccountName: '',
                             bankName: '',
                           }));
                         }}
-                        isRequired={activeCollectors.length > 0}
+                        isRequired={collectorRequired && activeCollectors.length > 0}
                       />
                     )}
 

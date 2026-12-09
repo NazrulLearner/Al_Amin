@@ -180,7 +180,6 @@ const SomitySettingsPage: React.FC = () => {
     { id: 'general', label: 'General', icon: '🏢', shortLabel: 'Gen' },
     { id: 'share', label: 'Share', icon: '📊', shortLabel: 'Share' },
     { id: 'fee', label: 'Fees', icon: '💰', shortLabel: 'Fee' },
-    { id: 'member', label: 'Members', icon: '👥', shortLabel: 'Members' },
     { id: 'bank', label: 'Bank Accounts', icon: '🏦', shortLabel: 'Bank' },
     { id: 'islamic', label: 'Islamic Finance', icon: '🕌', shortLabel: 'Islamic' },
     { id: 'investment', label: 'Investment', icon: '📈', shortLabel: 'Inv' },

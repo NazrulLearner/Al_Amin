@@ -304,10 +304,10 @@ const FeesDashboard: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <ActionButton title="ফি জমা দিন" icon={<PlusCircle className="h-5 w-5" />} href="/fees/entry" color="bg-gradient-to-r from-green-500 to-emerald-600" description="নতুন ফি জমা" />
-          <ActionButton title="বকেয়া ফি" icon={<AlertCircle className="h-5 w-5" />} href="/fees/pending" color="bg-gradient-to-r from-red-500 to-rose-600" description="বকেয়া তালিকা" />
-          <ActionButton title="ইতিহাস" icon={<History className="h-5 w-5" />} href="/fees/history" color="bg-gradient-to-r from-blue-500 to-indigo-600" description="সকল লেনদেন" />
-          <ActionButton title="রিপোর্ট" icon={<BarChart3 className="h-5 w-5" />} href="/fees/reports" color="bg-gradient-to-r from-purple-500 to-pink-600" description="বিশ্লেষণ" />
+          <ActionButton title="ফি জমা দিন" icon={<PlusCircle className="h-5 w-5" />} href="/contributions/entry" color="bg-gradient-to-r from-green-500 to-emerald-600" description="নতুন ফি জমা" />
+          <ActionButton title="বকেয়া ফি" icon={<AlertCircle className="h-5 w-5" />} href="/contributions/pending" color="bg-gradient-to-r from-red-500 to-rose-600" description="বকেয়া তালিকা" />
+          <ActionButton title="ইতিহাস" icon={<History className="h-5 w-5" />} href="/contributions/history" color="bg-gradient-to-r from-blue-500 to-indigo-600" description="সকল লেনদেন" />
+          <ActionButton title="রিপোর্ট" icon={<BarChart3 className="h-5 w-5" />} href="/contributions/reports" color="bg-gradient-to-r from-purple-500 to-pink-600" description="বিশ্লেষণ" />
         </div>
 
         {/* Recent Transactions & Payment Methods */}
@@ -315,7 +315,7 @@ const FeesDashboard: React.FC = () => {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
               <h3 className="font-semibold">সর্বশেষ লেনদেন</h3>
-              <Link to="/fees/history" className="text-xs text-blue-600">সব দেখুন</Link>
+              <Link to="/contributions/history" className="text-xs text-blue-600">সব দেখুন</Link>
             </div>
             <div className="p-5">
               {recentTransactions.length > 0 ? (

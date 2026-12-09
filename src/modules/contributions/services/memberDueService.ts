@@ -27,7 +27,7 @@ export const memberDueService = {
       const memberRef = collections.member(memberId);
       const memberSnap = await getDoc(memberRef);
       
-      if (!memberSnap.exists()) return 1000;
+      if (!memberSnap.exists()) throw new Error('Member not found.');
       
       const memberData = memberSnap.data();
       const shareCount = memberData?.membership?.shareCount || 1;
@@ -35,16 +35,13 @@ export const memberDueService = {
       const settingsRef = collections.somitySettings();
       const settingsSnap = await getDoc(settingsRef);
       
-      let feePerShare = 1000;
-      if (settingsSnap.exists()) {
-        const settings = settingsSnap.data();
-        feePerShare = settings?.fee?.amountPerShare || 1000;
-      }
+      const feePerShare = Number(settingsSnap.data()?.fee?.amountPerShare);
+      if (!feePerShare) throw new Error('Set the fee per share in Settings first.');
       
       return shareCount * feePerShare;
     } catch (error) {
       console.error('Error getting member monthly fee:', error);
-      return 1000;
+      throw error;
     }
   },
 

@@ -16,7 +16,7 @@ import { collections } from '../../../services/firebase/firebaseCollections';
 import { claimService } from '../../contributions/services/claimService';
 import type { FeeClaim } from '../../contributions/types/claims';
 import type {
-  FeePayment, MemberProfileFullData, OverviewTransaction, PendingClaim, SavingsShareItem,
+  FeePayment, FinancingItem, MemberProfileFullData, OverviewTransaction, PendingClaim, SavingsShareItem,
 } from '../types/profile';
 
 const GENDER_BN: Record<string, string> = { male: 'পুরুষ', female: 'মহিলা', other: 'অন্যান্য' };
@@ -45,10 +45,11 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
   if (!memberSnap.exists()) throw new MemberNotFoundError(memberId);
   const m: any = memberSnap.data();
 
-  const [txSnap, claims, snapshot] = await Promise.all([
+  const [txSnap, claims, snapshot, loansSnap] = await Promise.all([
     getDocs(query(collections.contributions(), where('memberId', '==', memberId))),
     claimService.listMemberClaims(memberId),
     claimService.getFeeSnapshot(memberId),
+    getDocs(query(collections.loans(), where('memberId', '==', memberId))).catch(() => null),
   ]);
 
   const txs = txSnap.docs
@@ -117,13 +118,45 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
   const shareCapital: number = m.membership?.totalShareValue || 0;
   const totalFeesPaid: number = m.financials?.totalFeesPaid || 0;
 
+  // loans collection → financing items (real data; collection না থাকলে empty)
+  const financing: import('../types/profile').FinancingItem[] = (loansSnap?.docs || [])
+    .map((d) => ({ docId: d.id, ...(d.data() as any) }))
+    .filter((l) => l.status === 'active' || l.status === 'completed')
+    .map((l) => {
+      const schedule: any[] = l.installmentSchedule || [];
+      const totalPaid = l.paidAmount || 0;
+      return {
+        loanId: l.loanId || l.docId,
+        productType: l.loanType || 'murabaha',
+        sanctionedAmount: l.amount || 0,
+        disbursedAmount: l.amount || 0,
+        totalPaid,
+        remainingBalance: l.dueAmount || 0,
+        monthlyInstallment: l.installmentAmount || l.monthlyInstallment || 0,
+        totalInstallments: l.totalInstallments || schedule.length,
+        paidInstallments: l.paidInstallments || 0,
+        sanctionDate: iso(l.approvedAt || l.loanApplicationDate || l.createdAt),
+        status: l.status === 'active' ? 'active' : 'completed',
+        installments: schedule.map((s: any, i: number) => ({
+          installmentNo: i + 1,
+          dueDate: iso(s.dueDate),
+          amount: s.amount || 0,
+          status: i < (l.paidInstallments || 0) ? 'paid' : 'due',
+        })),
+      };
+    });
+
+  const activeLoans = financing.filter((l) => l.status === 'active');
+  const loanBalanceReal = activeLoans.reduce((s, l) => s + l.remainingBalance, 0);
+
   return {
     memberId: m.memberId || memberId,
     lastUpdated: (toDate(m.updatedAt) ?? new Date()).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }),
     kpis: {
       dueAmount: snapshot.dueAmount,
       contributionBalance: totalFeesPaid + shareCapital,
-      loanBalance: m.financials?.currentLoanBalance || 0,
+      // loans collection-এ real balance পাওয়া গেলে সেটাই, নাহলে member doc-এর mirror value
+      loanBalance: activeLoans.length > 0 ? loanBalanceReal : (m.financials?.currentLoanBalance || 0),
       investmentRoi: 0,
     },
     recentTransactions,
@@ -195,7 +228,7 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
       totalLoanPaid: m.financials?.totalLoanPaid || undefined,
       totalPendingAmount: m.financials?.totalPendingAmount || undefined,
       totalPendingMonths: m.financials?.totalPendingMonths || undefined,
-      isLoanActive: m.financials?.isLoanActive || false,
+      isLoanActive: activeLoans.length > 0 ? true : (m.financials?.isLoanActive || false),
       lastLoanAmount: m.financials?.lastLoanAmount || undefined,
       lastLoanDate: iso(m.financials?.lastLoanDate),
       lastFeePaidMonth: m.financials?.lastFeePaidMonth || undefined,
@@ -228,7 +261,7 @@ export const getMemberProfileData = async (memberId: string): Promise<MemberProf
     },
     claims,
     fees,
-    financing: [],
+    financing,
     investments: [],
     accountsLedger: { chartSummary: [], ledgerEntries: [] },
     documents: [],

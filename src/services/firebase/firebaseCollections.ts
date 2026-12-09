@@ -26,6 +26,12 @@ export const collections = {
   contribution: (contributionId: string) => doc(db, 'contributions', contributionId),
 
   // ============================================
+  // FEE CLAIMS: fee_claims/{claimId}
+  // ============================================
+  feeClaims: () => collection(db, 'fee_claims'),
+  feeClaim: (claimId: string) => doc(db, 'fee_claims', claimId),
+
+  // ============================================
   // COLLECTOR BALANCES (Money held by collectors)
   // ============================================
   collectorBalances: () => collection(db, 'collector_balances'),

@@ -11,6 +11,8 @@ import {
   where,
   Timestamp,
   writeBatch,
+  runTransaction,
+  getDoc,
   increment
 } from 'firebase/firestore';
 import { db } from '../../../services/firebase/firebase';
@@ -155,7 +157,22 @@ export const feesService = {
         linkedBankTransactionId: null,
       };
 
-      await setDoc(transactionRef, transactionData);
+      // Atomic: month locks + contribution + member totals (all or nothing)
+      const locks = sortedMonths.map(m => doc(db, 'fee_month_locks', `${request.memberId}_${m.year}_${m.month}`));
+      await runTransaction(db, async (tx) => {
+        for (const lock of locks) {
+          if ((await tx.get(lock)).exists()) throw new Error('One of these months is already paid.');
+        }
+        locks.forEach(lock => tx.set(lock, { contributionId: transactionRef.id }));
+        tx.set(transactionRef, transactionData);
+        tx.update(collections.member(request.memberId), {
+          'financials.totalFeesPaid': increment(request.totalAmount),
+          'financials.lastFeePaidMonth': lastMonth.month,
+          'financials.lastFeePaidYear': lastMonth.year,
+          'financials.lastFeeReceiptId': finalReceiptId,
+          updatedAt: createdAt,
+        });
+      });
 
       // ============================================
       // 🏦 BANK TRANSACTION (Simplified with holdingType)
@@ -224,22 +241,14 @@ export const feesService = {
         createBankTxRequest.destinationBankAccountId = destinationBankAccountId;
       }
 
-      bankTransactionId = await bankTransactionService.createBankTransaction(createBankTxRequest);
-      
-      // Link bank transaction to contribution
-      await updateDoc(transactionRef, {
-        linkedBankTransactionId: bankTransactionId
-      });
-
-      // Update member financials
-      const memberRef = collections.member(request.memberId);
-      await updateDoc(memberRef, {
-        'financials.totalFeesPaid': increment(request.totalAmount),
-        'financials.lastFeePaidMonth': lastMonth.month,
-        'financials.lastFeePaidYear': lastMonth.year,
-        'financials.lastFeeReceiptId': finalReceiptId,
-        updatedAt: now.toDate(),
-      });
+      // The payment is already saved; a bank-ledger failure is flagged, not re-thrown
+      try {
+        bankTransactionId = await bankTransactionService.createBankTransaction(createBankTxRequest);
+        await updateDoc(transactionRef, { linkedBankTransactionId: bankTransactionId });
+      } catch (e) {
+        console.error('Bank transaction failed:', e);
+        await updateDoc(transactionRef, { bankSyncFailed: true });
+      }
 
       console.log(`✅ Fee payment recorded: ${finalReceiptId} for ${request.memberName}`);
       console.log(`✅ Bank transaction recorded: ${bankTransactionId} (holdingType: ${holdingType})`);
@@ -317,18 +326,19 @@ export const feesService = {
       const batch = writeBatch(db);
       const transactionRef = collections.contribution(transactionId);
       
-      // Get linked bank transaction
-      const transactionSnap = await getDocs(query(collections.contributions(), where('id', '==', transactionId)));
-      let linkedBankTxId: string | undefined;
-      transactionSnap.forEach(doc => {
-        linkedBankTxId = doc.data().linkedBankTransactionId;
-      });
-      
-      if (linkedBankTxId) {
-        await bankTransactionService.reverseBankTransaction(linkedBankTxId, 'system', 'Contribution deleted');
+      const snap = await getDoc(transactionRef);
+      if (!snap.exists()) throw new Error('Transaction not found.');
+      const data: any = snap.data();
+
+      if (data.linkedBankTransactionId) {
+        await bankTransactionService.reverseBankTransaction(data.linkedBankTransactionId, 'system', 'Contribution deleted');
+        // so a retry never reverses twice
+        await updateDoc(transactionRef, { linkedBankTransactionId: null });
       }
-      
+
       batch.delete(transactionRef);
+      (data.paidMonthsDetails || []).forEach((m: { month: string; year: number }) =>
+        batch.delete(doc(db, 'fee_month_locks', `${memberId}_${m.year}_${m.month}`)));
 
       const memberRef = collections.member(memberId);
       batch.update(memberRef, {

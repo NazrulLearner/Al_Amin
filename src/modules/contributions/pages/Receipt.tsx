@@ -58,10 +58,7 @@ const Receipt: React.FC = () => {
       setError(null);
       console.log('Fetching receipt for ID:', id);
       
-      const transactions = await feesService.getAllTransactions(1000);
-      console.log('Total transactions:', transactions.length);
-      
-      const found = transactions.find(t => t.receiptId === id);
+      const found = await feesService.getTransactionByReceiptId(id!);
       
       if (found) {
         console.log('Transaction found:', found.receiptId);

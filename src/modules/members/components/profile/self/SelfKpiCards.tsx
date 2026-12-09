@@ -1,19 +1,19 @@
 // src/modules/members/components/profile/self/SelfKpiCards.tsx
 import React from 'react';
-import { AlertCircle, Banknote, Landmark, Receipt, TrendingUp } from 'lucide-react';
-import type { Kpis, SavingsSummary } from '../../../types/profile';
+import { AlertCircle, Banknote, Landmark, Receipt, type LucideIcon } from 'lucide-react';
+import type { ProfileKPI, MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency } from '../helpers';
 
 interface Props {
   personal: { shares: number; fullName: string };
-  kpis: Kpis;
+  kpis: ProfileKPI;
   fees: Array<{ amount: number; status: string }>;
-  financing: Array<{ status: string; nextDueDate?: string; remainingBalance?: number }>;
-  savings: SavingsSummary;
+  financing: Array<{ status: string; remainingBalance?: number }>;
+  savings: MemberProfileFullData['savings'];
   claims: Array<{ id: string; amount: number; status: string }>;
 }
 
-const Kpi: React.FC<{ label: string; value: string; sub: string; Icon: typeof Banknote; tone: string }> =
+const Kpi: React.FC<{ label: string; value: string; sub: string; Icon: LucideIcon; tone: string }> =
   ({ label, value, sub, Icon, tone }) => (
   <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md">
     <div className="flex items-center justify-between gap-2">
@@ -32,7 +32,7 @@ const SelfKpiCards: React.FC<Props> = ({ personal, kpis, fees, financing, saving
   const pendingClaims = claims.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
 
   return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Kpi Icon={Banknote} tone="bg-green-50 text-green-700" label="My Savings" value={formatCurrency(kpis.contributionBalance)} sub="Total deposits with shares" />
       <Kpi Icon={Receipt} tone="bg-blue-50 text-blue-700" label="My Shares" value={`${personal.shares} pcs`} sub={`Value ${formatCurrency(savings.totalShareCapital)}`} />
       <Kpi Icon={AlertCircle} tone="bg-red-50 text-red-700" label="Due Fee" value={formatCurrency(kpis.dueAmount)} sub={
@@ -41,11 +41,12 @@ const SelfKpiCards: React.FC<Props> = ({ personal, kpis, fees, financing, saving
           : 'Can claim'
       } />
       <Kpi Icon={Landmark} tone="bg-amber-50 text-amber-700" label="Loan Due" value={formatCurrency(kpis.loanBalance)} sub={
-        activeLoan && activeLoan.nextDueDate
-          ? `Next installment ${activeLoan.nextDueDate}`
-          : 'No active loan'
+        activeLoan && activeLoan.remainingBalance != null
+          ? `Remaining ${formatCurrency(activeLoan.remainingBalance)}`
+          : activeLoan
+            ? 'Active loan'
+            : 'No active loan'
       } />
-      <Kpi Icon={TrendingUp} tone="bg-violet-50 text-violet-700" label="Investment ROI" value={`${kpis.investmentRoi}%`} sub="Annual return" />
     </section>
   );
 };

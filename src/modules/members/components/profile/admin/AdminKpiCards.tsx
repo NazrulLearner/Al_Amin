@@ -1,7 +1,7 @@
 // src/modules/members/components/profile/admin/AdminKpiCards.tsx
 // 6 KPIs — 2-col mobile, 6-col desktop
 import React from 'react';
-import { AlertCircle, Banknote, Landmark, Layers, Receipt, TrendingUp, type LucideIcon } from 'lucide-react';
+import { AlertCircle, Banknote, Landmark, Layers, Receipt, type LucideIcon } from 'lucide-react';
 import type { MemberProfileFullData } from '../../../types/profile';
 import { formatCurrency } from '../helpers';
 
@@ -32,17 +32,19 @@ const Kpi: React.FC<{ label: string; value: string; sub: string; cls?: string; I
 const AdminKpiCards: React.FC<Props> = ({ data, dueAmount, dueMonthCount }) => {
   const paidFees = data.fees.filter((f) => f.status === 'approved');
   const totalFees = paidFees.reduce((s, f) => s + f.amount, 0);
-  const loan = data.financing.find((l) => l.status === 'active');
-  const left = loan ? loan.totalInstallments - loan.paidInstallments : 0;
+  const activeLoans = data.financing.filter((l) => l.status === 'active');
+  const left = activeLoans.reduce((s, l) => s + Math.max(0, l.totalInstallments - l.paidInstallments), 0);
 
   return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+    <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
       <Kpi Icon={Banknote} tone="green" label="Savings Balance" value={formatCurrency(data.kpis.contributionBalance)} sub="Fee + Shares" />
       <Kpi Icon={Layers} tone="blue" label="Shares" value={`${data.savings.totalShares} pcs`} sub={`Value ${formatCurrency(data.savings.totalShareCapital)}`} />
       <Kpi Icon={AlertCircle} tone={dueAmount > 0 ? 'red' : 'green'} alert={dueAmount > 0} label="Due" value={formatCurrency(dueAmount)} cls={dueAmount > 0 ? 'text-red-700' : 'text-green-700'}
         sub={dueAmount > 0 ? `${dueMonthCount} month${dueMonthCount > 1 ? 's' : ''} unpaid` : 'No dues'} />
-      <Kpi Icon={Landmark} tone="amber" label="Loan Due" value={formatCurrency(data.kpis.loanBalance)} sub={loan ? `${left} installment${left !== 1 ? 's' : ''} left` : 'No active loan'} />
-      <Kpi Icon={TrendingUp} tone="violet" label="Investment ROI" value={`${data.kpis.investmentRoi}%`} cls="text-green-700" sub="Annual return" />
+      <Kpi Icon={Landmark} tone={activeLoans.length > 0 ? 'amber' : 'gray'} label="Loan Due" value={formatCurrency(data.kpis.loanBalance)}
+        sub={activeLoans.length > 0
+          ? `${activeLoans.length} active loan${activeLoans.length > 1 ? 's' : ''} · ${left} installment${left !== 1 ? 's' : ''} left`
+          : 'No active loan'} />
       <Kpi Icon={Receipt} tone="gray" label="Total Fees Paid" value={formatCurrency(totalFees)} sub={`${paidFees.length} payment${paidFees.length !== 1 ? 's' : ''}`} />
     </section>
   );

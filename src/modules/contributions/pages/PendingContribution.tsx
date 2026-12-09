@@ -99,7 +99,7 @@ const PendingFees: React.FC = () => {
   };
 
   const handlePayNow = (memberId: string) => {
-    navigate('/fees/entry', { state: { memberId } });
+    navigate(`/contributions/entry?memberId=${memberId}`);
   };
 
   if (loading) {
