@@ -263,9 +263,31 @@ SomitySettings {
 | **FinancingService** | `loan`, `islamicLoanConfig`, `member`, `share` | defaultInterestRate, maxLoanAmount, requireGuarantor, islamicLoanConfig.* | ✅ Verified |
 | **InvestmentOps** | `investment` | enabled, requireApproval, defaultProfitShareRatio | ✅ Verified |
 | **BankTransactionService** | `financial` | currencySymbol, currencyCode (indirect) | ❓ UNKNOWN |
-| **FinanceService (Treasury)** | `financial`, `collection` | currencySymbol, collection settings (indirect) | ❓ UNKNOWN |
+| **FinanceService (Treasury)** | `financial`, `collection` | currencySymbol, collection settings (indirect) | ✅ Verified |
 | **Settings UI** | **ALL** | All sections (edit) | ✅ Verified |
 | **useSettingsValidation** | `fee`, `share`, `loan`, `member`, `financial` | amountPerShare, perShareValue, defaultInterestRate, memberIdPrefix, fiscalYearStart | ✅ Verified |
+
+---
+
+## Bank Account Schema Convergence (Settings ↔ Treasury) — 2025-11-21
+
+**Status: COMPLETE (code-level verified, zero new TS errors; uncommitted per owner instruction)**
+
+The `bank_accounts` collection previously had **two writer paths with different schemas**:
+
+| Writer | Legacy Schema |
+|--------|---------------|
+| **Settings** (`useBankAccounts.addAccount`, `SomityBankSettings.tsx`) | `SOMITY_BANK_xxx` IDs via `generateId('bank_accounts_somity')` (`src/utils/generators/systemCounter.ts`), `balance` field, `ownerType:'somity'` / `ownerId:'somity_main'` |
+| **Treasury** (`bank.service.ts`, `financeService.ts`) | `BANK-${Date.now()}` IDs, `currentBalance` field, no owner fields |
+
+**Resolution (single canonical schema = Settings writer):**
+
+- **All creation paths now identical** — Settings `addAccount` AND treasury `createAccount`/`createBankAccount` write `SOMITY_BANK_xxx` + `balance` + `ownerType:'somity'`/`ownerId:'somity_main'` + `Timestamp` created/updatedAt. An account created from either entry point behaves identically.
+- **Read normalization** — `readBankBalance()` exported from `src/modules/treasury/services/bank.service.ts` applies the fallback chain `balance ?? currentBalance ?? openingBalance ?? 0`, so **legacy live documents keep working with no data migration** (read-only constraint honored).
+- **Per-account transaction tracking (in + out)** — `financeService.getTransactionsByBank()` now queries `fund_transactions` with `or(where('from.id','==',bankId), where('to.id','==',bankId))`, so `bankLedger.tsx` shows every in/out transaction with ±/running balance per account.
+- **Atomicity preserved** — all balance writes use `increment()`; `transferFunds` remains a single `writeBatch` (cashier legs still touch `cash_balances.currentBalance` — that collection is a **separate entity**, correctly untouched).
+- **Settings delete-guard extended** — `useBankAccounts.checkAccountHasTransactions` now also scans `fund_transactions` (`from.id` + `to.id`), so an account with Treasury transfer history cannot be deleted from Settings.
+- **Files changed:** `treasury/services/bank.service.ts`, `treasury/services/financeService.ts`, `treasury/types/bank.types.ts`, `treasury/pages/index.tsx`, `FundTransfer.tsx`, `bankLedger.tsx`, `components/common/AccountSelector.tsx`, `components/bank/BankAccountCard.tsx`, `settings/hooks/useBankAccounts.ts`.
 
 ---
 

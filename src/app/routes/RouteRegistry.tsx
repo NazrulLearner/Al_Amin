@@ -22,6 +22,7 @@ import { dashboardRoutes } from "../../modules/dashboards/routes";
 import { publicRoutes } from "../../modules/public/routes";
 import { authRoutes } from "../../modules/auth/routes";
 import { assetsRoutes } from "../../modules/assets/routes";
+import { finreportsRoutes } from "../../modules/finreports/routes";
 
 export const RouteRegistry: RouteObject[] = [
   ...publicRoutes,
@@ -40,6 +41,7 @@ export const RouteRegistry: RouteObject[] = [
       ...membersRoutes,
       ...financingRoutes,
       ...treasuryRoutes,
+      ...finreportsRoutes,
       ...assetsRoutes,
       ...reportsRoutes,
       ...settingsRoutes,

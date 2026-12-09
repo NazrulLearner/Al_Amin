@@ -41,7 +41,7 @@ const FinanceDashboard: React.FC = () => {
       ]);
       
       setStats({
-        totalBankBalance: banks.reduce((sum, b) => sum + (b.currentBalance || 0), 0),
+        totalBankBalance: banks.reduce((sum, b) => sum + (b.balance ?? b.currentBalance ?? b.openingBalance ?? 0), 0),
         totalCashInHand: cashStats,
         totalAccounts: banks.length,
         todayCollection: todayStats.totalCollection,
@@ -58,10 +58,10 @@ const FinanceDashboard: React.FC = () => {
   };
 
   const quickActions = [
-    { title: 'ব্যাংক অ্যাকাউন্ট যোগ', icon: <Plus className="h-5 w-5" />, href: '/finance/addaccount', color: 'bg-blue-600', description: 'নতুন ব্যাংক অ্যাকাউন্ট খুলুন' },
-    { title: 'ফান্ড ট্রান্সফার', icon: <RefreshCw className="h-5 w-5" />, href: '/finance/transfer', color: 'bg-green-600', description: 'এক অ্যাকাউন্ট থেকে অন্য অ্যাকাউন্টে টাকা স্থানান্তর' },
-    { title: 'ট্রানজেকশন হিস্টোরি', icon: <History className="h-5 w-5" />, href: '/finance/history', color: 'bg-purple-600', description: 'সব লেনদেনের ইতিহাস' },
-    { title: 'লেজার বুক', icon: <FileText className="h-5 w-5" />, href: '/finance/ledger', color: 'bg-orange-600', description: 'অ্যাকাউন্ট লেজার দেখুন' }
+    { title: 'ব্যাংক অ্যাকাউন্ট যোগ', icon: <Plus className="h-5 w-5" />, href: '/treasury/bank-accounts', color: 'bg-blue-600', description: 'নতুন ব্যাংক অ্যাকাউন্ট খুলুন' },
+    { title: 'ফান্ড ট্রান্সফার', icon: <RefreshCw className="h-5 w-5" />, href: '/treasury/fund-transfer', color: 'bg-green-600', description: 'এক অ্যাকাউন্ট থেকে অন্য অ্যাকাউন্টে টাকা স্থানান্তর' },
+    { title: 'ট্রানজেকশন হিস্টোরি', icon: <History className="h-5 w-5" />, href: '/treasury/transactions', color: 'bg-purple-600', description: 'সব লেনদেনের ইতিহাস' },
+    { title: 'লেজার বুক', icon: <FileText className="h-5 w-5" />, href: '/treasury/ledger', color: 'bg-orange-600', description: 'অ্যাকাউন্ট লেজার দেখুন' }
   ];
 
   if (loading) {
@@ -165,7 +165,7 @@ const FinanceDashboard: React.FC = () => {
               <History className="h-5 w-5 text-gray-500" />
               সাম্প্রতিক লেনদেন
             </h3>
-            <Link to="/finance/history" className="text-sm text-blue-600 hover:text-blue-800">
+            <Link to="/treasury/transactions" className="text-sm text-blue-600 hover:text-blue-800">
               সব দেখুন <ArrowRight className="h-4 w-4 inline" />
             </Link>
           </div>

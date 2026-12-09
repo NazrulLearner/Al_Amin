@@ -13,29 +13,31 @@ import { settingsMenu } from "../modules/settings/menu";
 import { usersMenu } from "../modules/users/menu";
 import { superAdminMenu } from "../modules/super-admin/menu";
 import { assetsMenu } from "../modules/assets/menu";
+import { finreportsMenu } from "../modules/finreports/menu";
 
 // Public এবং Auth এর menu নেই (কারণ তারা sidebar এ দেখাবে না)
 
 export const menuConfig = [
   // Dashboard আলাদা ভাবে handle করা হবে Sidebar এ
-  
+
   // Core Modules (সবার আগে)
   ...membersMenu,
   ...financingMenu,
   ...contributionsMenu,
   ...treasuryMenu,
+  ...finreportsMenu,
   ...assetsMenu,
-  
+
   // Financial Modules
   ...businessMenu,
   ...investmentMenu,
   ...cashierMenu,
-  
+
   // Management Modules
   ...teamsMenu,
   ...reportsMenu,
   ...communicationMenu,
-  
+
   // Support & Settings (সবার শেষে)
   ...supportMenu,
   ...settingsMenu,

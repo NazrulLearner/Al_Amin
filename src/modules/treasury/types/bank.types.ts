@@ -9,7 +9,12 @@ export interface BankAccount {
   branchName?: string;
   accountType: 'savings' | 'current' | 'fixed';
   openingBalance: number;
+  /** ✅ Canonical balance field — Settings hook-এর `bank_accounts.balance`-এর সাথে converged */
+  balance: number;
+  /** Legacy alias (deprecated) — new writes `balance` ব্যবহার করে */
   currentBalance: number;
+  ownerType?: 'somity' | 'collector';
+  ownerId?: string;
   isActive: boolean;
   notes?: string;
   createdAt: Date;

@@ -87,7 +87,7 @@ const AccountSelector: React.FC<AccountSelectorProps> = ({
           <option value="">{placeholder || 'অ্যাকাউন্ট নির্বাচন করুন'}</option>
           {accounts.map(account => (
             <option key={account.id} value={account.id}>
-              {account.accountName} - {formatBalance(account.currentBalance)}
+              {account.accountName} - {formatBalance(account.balance)}
             </option>
           ))}
         </select>

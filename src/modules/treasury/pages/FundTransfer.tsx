@@ -105,7 +105,7 @@ const FundTransfer: React.FC = () => {
     // ✅ Balance check with safe fallback
     if (formData.fromType === 'bank') {
       const bank = banks.find(b => b.id === formData.fromId);
-      const available = bank?.currentBalance ?? 0;
+      const available = bank?.balance ?? 0;
       if (available < formData.amount) {
         toast.error(
           `পর্যাপ্ত ব্যালেন্স নেই। উপলব্ধ: ${formatAmount(available)}`
@@ -174,7 +174,7 @@ const FundTransfer: React.FC = () => {
   const getAccountBalance = (type: string, id: string): number => {
     if (type === 'bank') {
       const bank = banks.find(b => b.id === id);
-      return bank?.currentBalance ?? 0;
+      return bank?.balance ?? 0;
     }
     return cashBalance?.currentBalance ?? 0;
   };
@@ -222,7 +222,7 @@ const FundTransfer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
           <FinanceStatsCard
             title="মোট ব্যাংক ব্যালেন্স"
-            value={banks.reduce((sum, b) => sum + (b.currentBalance ?? 0), 0)}
+            value={banks.reduce((sum, b) => sum + (b.balance ?? 0), 0)}
             icon={<Landmark className="h-6 w-6 text-blue-600" />}
             color="hover:shadow-md"
           />

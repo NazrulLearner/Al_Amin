@@ -7,6 +7,7 @@ import {
   updateDoc,
   query,
   where,
+  or,
   orderBy,
   Timestamp,
   writeBatch,
@@ -15,6 +16,8 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../../services/firebase/firebase';
 import { collections } from '../../../services/firebase/firebaseCollections';
+import { generateId } from '../../../utils/generators/systemCounter';
+import { readBankBalance } from './bank.service';
 
 export interface BankAccountData {
   accountName: string;
@@ -50,10 +53,12 @@ export const financeService = {
   
   async createBankAccount(data: BankAccountData): Promise<string> {
     try {
-      const bankId = `BANK-${Date.now()}`;
+      // ✅ Convergence: Settings hook-এর ঠিক একই doc shape (generateId → SOMITY_BANK_xxx,
+      // ownerType/ownerId সহ, canonical balance field = `balance`)
+      const bankId = await generateId('bank_accounts_somity');
       const bankRef = collections.bankAccount(bankId);
       const now = Timestamp.now();
-      
+
       const bankData: any = {
         id: bankId,
         accountId: bankId,
@@ -63,11 +68,13 @@ export const financeService = {
         branchName: data.branchName || '',
         accountType: data.accountType,
         openingBalance: data.openingBalance,
-        currentBalance: data.openingBalance,
+        balance: data.openingBalance,
+        ownerType: 'somity',
+        ownerId: 'somity_main',
         isActive: true,
         notes: data.notes || '',
-        createdAt: now.toDate(),
-        updatedAt: now.toDate(),
+        createdAt: now,
+        updatedAt: now,
         createdBy: data.createdBy,
         createdByName: data.createdByName
       };
@@ -86,18 +93,27 @@ export const financeService = {
       const bankRef = collections.bankAccounts();
       const q = query(bankRef, orderBy('createdAt', 'desc'));
       const snapshot = await getDocs(q);
-      return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      return snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        // ✅ normalized: canonical `balance` (fallback: currentBalance → openingBalance → 0)
+        balance: readBankBalance(doc.data())
+      }));
     } catch (error) {
       console.error('Error getting bank accounts:', error);
       return [];
     }
   },
-  
+
   async getBankAccountById(bankId: string): Promise<any | null> {
     try {
       const bankRef = collections.bankAccount(bankId);
       const snapshot = await getDoc(bankRef);
-      if (snapshot.exists()) return { id: snapshot.id, ...snapshot.data() };
+      if (snapshot.exists()) return {
+        id: snapshot.id,
+        ...snapshot.data(),
+        balance: readBankBalance(snapshot.data())
+      };
       return null;
     } catch (error) {
       console.error('Error getting bank account:', error);
@@ -110,7 +126,7 @@ export const financeService = {
       const bankRef = collections.bankAccount(bankId);
       const incrementValue = operation === 'add' ? amount : -amount;
       await updateDoc(bankRef, {
-        currentBalance: increment(incrementValue),
+        balance: increment(incrementValue),
         updatedAt: new Date()
       });
     } catch (error) {
@@ -301,7 +317,7 @@ export const financeService = {
       if (data.fromType === 'bank') {
         const sourceRef = collections.bankAccount(data.fromId);
         batch.update(sourceRef, {
-          currentBalance: increment(-data.amount),
+          balance: increment(-data.amount),
           updatedAt: now.toDate()
         });
       } else if (data.fromType === 'cashier') {
@@ -312,12 +328,12 @@ export const financeService = {
           updatedAt: now.toDate()
         });
       }
-      
+
       // Update destination balance
       if (data.toType === 'bank') {
         const destRef = collections.bankAccount(data.toId);
         batch.update(destRef, {
-          currentBalance: increment(data.amount),
+          balance: increment(data.amount),
           updatedAt: now.toDate()
         });
       } else if (data.toType === 'cashier') {
@@ -374,9 +390,14 @@ export const financeService = {
   async getTransactionsByBank(bankId: string, limitCount: number = 50): Promise<any[]> {
     try {
       const transRef = collections.fundTransactions();
+      // ✅ in-transaction (bank = source) AND out-transaction (bank = destination) দুটোই track —
+      // owner requirement: account-এর name-এ every transaction-এর history/+/- দেখা যাবে।
       const q = query(
         transRef,
-        where('from.id', '==', bankId),
+        or(
+          where('from.id', '==', bankId),
+          where('to.id', '==', bankId)
+        ),
         orderBy('createdAt', 'desc'),
         limit(limitCount)
       );
@@ -434,7 +455,7 @@ export const financeService = {
   async getTotalBankBalance(): Promise<number> {
     try {
       const banks = await this.getAllBankAccounts();
-      return banks.reduce((sum, bank) => sum + (bank.currentBalance || 0), 0);
+      return banks.reduce((sum, bank) => sum + (bank.balance ?? bank.currentBalance ?? bank.openingBalance ?? 0), 0);
     } catch (error) {
       console.error('Error getting total bank balance:', error);
       return 0;

@@ -78,7 +78,7 @@ const BankAccountCard: React.FC<BankAccountCardProps> = ({ account, onToggleStat
           <div className="flex justify-between">
             <span className="text-sm text-gray-500">বর্তমান ব্যালেন্স</span>
             <span className={`text-xl font-bold ${account.isActive ? 'text-green-600' : 'text-gray-500'}`}>
-              {formatAmount(account.currentBalance)}
+              {formatAmount(account.balance)}
             </span>
           </div>
         </div>

@@ -47,6 +47,7 @@
 | Public Module Redesign (6 pages + Bengali-first premium UI) | ✅ Complete | 2025-11-21 | Home, AboutUs, Activities, Contact, FAQ, PrivacyTerms |
 | Application Entry-Point Routing Fix | ✅ Complete | 2025-11-21 | Unauthenticated visitors now see Public Home (`/`); all 5 journeys verified |
 | Add Member Responsive Mobile-First UI (8 requirements) | ✅ Code-level Verified | 2025-11-21 | All responsive Tailwind classes confirmed; 7 breakpoint screenshots captured (auth-blocked) |
+| Bank Account Schema Convergence (Settings ↔ Treasury) | ✅ Code-level Verified | 2025-11-21 | Single canonical `bank_accounts` schema: `balance` field + `SOMITY_BANK_xxx` IDs + `ownerType/ownerId` from both entry points; `readBankBalance()` fallback for legacy docs (no live-data migration); in/out transaction tracking per account via `or()` query; Settings delete-guard covers `fund_transactions`; atomicity preserved (`increment()` / `writeBatch`). Details: `docs/SETTINGS_MATRIX.md` §"Bank Account Schema Convergence" |
 
 ### Audit Scope Covered
 - ✅ Git safety check (clean working tree, `cleanup` branch created)

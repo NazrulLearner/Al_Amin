@@ -66,7 +66,7 @@ const Ledger: React.FC = () => {
     if (tx.from?.id === id) return sum + tx.amount;
     return sum;
   }, 0);
-  const closingBalance = (account?.currentBalance || 0);
+  const closingBalance = (account?.balance ?? account?.currentBalance ?? account?.openingBalance ?? 0);
 
   if (loading) {
     return (

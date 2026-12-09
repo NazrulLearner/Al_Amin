@@ -53,8 +53,25 @@ const checkAccountHasTransactions = async (accountId: string): Promise<boolean> 
       where('linkedBankAccountId', '==', accountId)
     );
     const contributionsSnap = await getDocs(contributionsQuery);
-    
-    return contributionsSnap.size > 0;
+
+    if (contributionsSnap.size > 0) return true;
+
+    // ✅ Treasury fund_transactions (bank → cashier / cashier → bank transfers)
+    // — Settings-এ create করা account-এ Treasury transfer history থাকলে delete block
+    const fundFromQuery = query(
+      collection(db, 'fund_transactions'),
+      where('from.id', '==', accountId)
+    );
+    const fundFromSnap = await getDocs(fundFromQuery);
+    if (fundFromSnap.size > 0) return true;
+
+    const fundToQuery = query(
+      collection(db, 'fund_transactions'),
+      where('to.id', '==', accountId)
+    );
+    const fundToSnap = await getDocs(fundToQuery);
+
+    return fundToSnap.size > 0;
   } catch (error) {
     console.error('Error checking transactions:', error);
     return false;
