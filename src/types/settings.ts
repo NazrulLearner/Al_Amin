@@ -135,8 +135,14 @@ export interface SomitySettings {
     smsReminder?: boolean;
     emailReminder?: boolean;
     collectorSettings?: CollectorConfig;
-    // ✅ নতুন ফিচার: কালেক্টরের নিজস্ব ব্যাংক অ্যাকাউন্ট ব্যবহারের অনুমতি
-    allowCollectorPersonalAccount?: boolean;  // 👈 এটা যোগ করুন
+    allowCollectorPersonalAccount?: boolean;
+    /** Cashier holding limits (owner decision 2026-12-13). Configurable in Admin Settings. */
+    cashierHolding?: {
+      maxHoldingMonths: number;
+      maxHoldingAmount: number;
+      warningThresholdPercent: number;
+      monthlyClosingMandatory: boolean;
+    };
   };
   financial: {
     fiscalYearStart: string;
@@ -285,7 +291,13 @@ export const DEFAULT_SOMITY_SETTINGS: SomitySettings = {
     smsReminder: true,
     emailReminder: true,
     collectorSettings: { enabled: true, collectors: [] },
-    allowCollectorPersonalAccount: false  // 👈 নতুন ফিল্ড যোগ করুন
+    allowCollectorPersonalAccount: false,
+    cashierHolding: {
+      maxHoldingMonths: 2,
+      maxHoldingAmount: 100000,
+      warningThresholdPercent: 80,
+      monthlyClosingMandatory: true,
+    },
   },
   financial: {
     fiscalYearStart: 'July-2021',

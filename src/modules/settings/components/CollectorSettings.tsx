@@ -10,6 +10,7 @@ import { collections } from '../../../services/firebase/firebaseCollections';
 import { updateDoc, getDocs, query, where, Timestamp } from 'firebase/firestore';
 import { toast } from 'sonner';
 import type { SomitySettings, CollectorAssignment } from '../../../types';
+import CashierHoldingSettings from './CashierHoldingSettings';
 
 interface CollectorSettingsProps {
   settings: SomitySettings;
@@ -192,6 +193,7 @@ const CollectorSettings: React.FC<CollectorSettingsProps> = ({ settings, updateS
 
   return (
     <div className="space-y-6">
+      <CashierHoldingSettings settings={settings} updateSettings={updateSettings} />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
